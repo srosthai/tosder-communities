@@ -28,18 +28,6 @@ const credits = [
     url: "https://commons.wikimedia.org/wiki/File:Bayon_temple_02.jpg",
   },
   {
-    file: "Ta Prohm",
-    author: "Diego Delso",
-    license: "CC BY-SA 3.0",
-    url: "https://commons.wikimedia.org/wiki/File:Ta_Phrom,_Angkor,_Camboya,_2013-08-16,_DD_41.JPG",
-  },
-  {
-    file: "Banteay Srei",
-    author: "Olaf Tausch",
-    license: "CC BY 3.0",
-    url: "https://commons.wikimedia.org/wiki/File:Banteay_Srei_32a.jpg",
-  },
-  {
     file: "Koh Rong",
     author: "Wikirictor",
     license: "CC BY-SA 3.0",
@@ -88,22 +76,10 @@ const credits = [
     url: "https://commons.wikimedia.org/wiki/File:20171129_Tonle_Sap_Cambodia_6072_DxO.jpg",
   },
   {
-    file: "Otres beach",
-    author: "Dmitry Makeev",
-    license: "CC BY-SA 4.0",
-    url: "https://commons.wikimedia.org/wiki/File:Otres_Beach_-_Sihanoukville.jpg",
-  },
-  {
     file: "Koh Ker",
     author: "PsamatheM",
     license: "CC BY-SA 4.0",
     url: "https://commons.wikimedia.org/wiki/File:04-Koh_Ker-nX-14.jpg",
-  },
-  {
-    file: "Ream nature",
-    author: "Dmitry Makeev",
-    license: "CC BY-SA 4.0",
-    url: "https://commons.wikimedia.org/wiki/File:Nature_of_Cambodia._Ream.jpg",
   },
   {
     file: "Siem Reap countryside",
