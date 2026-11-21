@@ -1,0 +1,264 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --color-sand: #faf9f6;
+  --color-sand-deep: #f3f0e9;
+  --color-ink: #1c1917;
+  --color-stone: #6f6862;
+  --color-line: #e7e5e4;
+  --color-gold: #c9a227;
+  --color-gold-dark: #b08a1e;
+  --color-gold-ink: #7c5e10;
+  --color-gold-wash: #f7f0d9;
+  --color-teal: #0d7377;
+  --color-teal-deep: #0a5c5f;
+  --color-teal-ink: #0b4f52;
+  --color-teal-soft: #e8f1f0;
+  --color-sage: #5f8a8b;
+
+  --font-sans: var(--font-hanken);
+  --font-display: var(--font-gloock);
+  --font-khmer: var(--font-kantumruy);
+  --font-mono: var(--font-geist-mono);
+
+  --radius-sm: calc(var(--radius) * 0.55);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.35);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  --shadow-soft: 0 1px 2px rgb(28 25 23 / 0.04),
+    0 16px 40px -24px rgb(28 25 23 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(28 25 23 / 0.04),
+    0 24px 56px -28px rgb(28 25 23 / 0.24);
+  --shadow-gold: 0 12px 32px -18px rgb(201 162 39 / 0.55);
+}
+
+:root {
+  --background: #faf9f6;
+  --foreground: #1c1917;
+  --card: #ffffff;
+  --card-foreground: #1c1917;
+  --popover: #ffffff;
+  --popover-foreground: #1c1917;
+  --primary: #c9a227;
+  --primary-foreground: #1c1917;
+  --secondary: #f3f0e9;
+  --secondary-foreground: #1c1917;
+  --muted: #f4f1eb;
+  --muted-foreground: #6f6862;
+  --accent: #e8f1f0;
+  --accent-foreground: #0d7377;
+  --destructive: #b42318;
+  --border: #e7e5e4;
+  --input: #dedad5;
+  --ring: #0d7377;
+  --chart-1: #c9a227;
+  --chart-2: #0d7377;
+  --chart-3: #5f8a8b;
+  --chart-4: #b08a1e;
+  --chart-5: #78716c;
+  --radius: 0.75rem;
+  --sidebar: #faf9f6;
+  --sidebar-foreground: #1c1917;
+  --sidebar-primary: #c9a227;
+  --sidebar-primary-foreground: #1c1917;
+  --sidebar-accent: #e8f1f0;
+  --sidebar-accent-foreground: #0d7377;
+  --sidebar-border: #e7e5e4;
+  --sidebar-ring: #0d7377;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "kern", "liga", "calt";
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: #f0e2b4;
+    color: #1c1917;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid #0d7377;
+    outline-offset: 2px;
+  }
+
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@utility font-display {
+  font-family: var(--font-gloock), Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+@utility font-khmer {
+  font-family: var(--font-kantumruy), sans-serif;
+}
+
+@utility nums {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes thread-in {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes slow-pan {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.07);
+  }
+}
+
+.reveal {
+  animation: rise-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.reveal-delay-1 {
+  animation-delay: 0.09s;
+}
+
+.reveal-delay-2 {
+  animation-delay: 0.18s;
+}
+
+.reveal-delay-3 {
+  animation-delay: 0.28s;
+}
+
+.thread-draw {
+  transform-origin: top;
+  animation: thread-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-image img {
+  animation: slow-pan 16s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .reveal,
+  .reveal-delay-1,
+  .reveal-delay-2,
+  .reveal-delay-3,
+  .thread-draw,
+  .hero-image img {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hide the number-input spinners for cost fields. */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
