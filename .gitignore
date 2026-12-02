@@ -42,3 +42,10 @@ next-env.d.ts
 
 # agent design workflow
 .impeccable/
+
+# keep the example environment file
+!.env.example
+.clerk/
+
+# Playwright CLI session artifacts
+.playwright-cli/

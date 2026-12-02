@@ -14,13 +14,16 @@ content and are not claims about real people or businesses.
 | `public/images/koh-rong.webp` | [Cambodia island paradise koh rong sanloem.jpg](https://commons.wikimedia.org/wiki/File:Cambodia_island_paradise_koh_rong_sanloem.jpg) | Wikirictor | CC BY-SA 3.0 |
 | `public/images/lazy-beach.webp` | [Lazy Beach, Koh Rong Sanloem.jpg](https://commons.wikimedia.org/wiki/File:Lazy_Beach,_Koh_Rong_Sanloem.jpg) | Treehill | CC BY-SA 4.0 |
 | `public/images/kampot.webp` | [Kampot Riverfront Scene - Kampot - Cambodia (48501740381).jpg](https://commons.wikimedia.org/wiki/File:Kampot_Riverfront_Scene_-_Kampot_-_Cambodia_(48501740381).jpg) | Adam Jones | CC BY-SA 2.0 |
-| `public/images/kep.webp` | [06-Kep Crab Market Cambodia-nX-12.jpg](https://commons.wikimedia.org/wiki/File:06-Kep_Crab_Market_Cambodia-nX-12.jpg) | PsamatheM | CC BY-SA 4.0 |
+| `public/images/kep.webp` | [Fried crab with green pepper.jpg](https://commons.wikimedia.org/wiki/File:Fried_crab_with_green_pepper.jpg) | Eric Yeargan | CC BY 2.0 |
 | `public/images/kep-beach.webp` | [06-Kep Beach Cambodia-nX-19.jpg](https://commons.wikimedia.org/wiki/File:06-Kep_Beach_Cambodia-nX-19.jpg) | PsamatheM | CC BY-SA 4.0 |
 | `public/images/mondulkiri.webp` | [Bou Sra Waterfall, Mondulkiri, Cambodia.jpg](https://commons.wikimedia.org/wiki/File:Bou_Sra_Waterfall,_Mondulkiri,_Cambodia.jpg) | Dtfman | CC BY-SA 3.0 |
 | `public/images/phnom-penh.webp` | [2016 Phnom Penh, Pałac Królewski, Pawilon Chanchhaya (02).jpg](https://commons.wikimedia.org/wiki/File:2016_Phnom_Penh,_Pa%C5%82ac_Kr%C3%B3lewski,_Pawilon_Chanchhaya_(02).jpg) | Marcin Konsek | CC BY-SA 4.0 |
 | `public/images/tonle-sap.webp` | [20171129 Tonle Sap Cambodia 6072 DxO.jpg](https://commons.wikimedia.org/wiki/File:20171129_Tonle_Sap_Cambodia_6072_DxO.jpg) | Jakub Hałun | CC BY-SA 4.0 |
 | `public/images/koh-ker.webp` | [04-Koh Ker-nX-14.jpg](https://commons.wikimedia.org/wiki/File:04-Koh_Ker-nX-14.jpg) | PsamatheM | CC BY-SA 4.0 |
 | `public/images/siem-reap-rice.webp` | [Siem Reap, varios 05.jpg](https://commons.wikimedia.org/wiki/File:Siem_Reap,_varios_05.jpg) | LBM1948 | CC BY-SA 4.0 |
+| `public/images/pub-street.webp` | [Pub Street, Siem Reap.jpg](https://commons.wikimedia.org/wiki/File:Pub_Street,_Siem_Reap.jpg) | Radosław Botev | CC BY 3.0 pl |
+| `public/images/bokor.webp` | [Preah Puth Padima 108-Meter Tall Buddha Cambodia in Bokor Mountain 2.jpg](https://commons.wikimedia.org/wiki/File:Preah_Puth_Padima_108-Meter_Tall_Buddha_Cambodia_in_Bokor_Mountain_2.jpg) | Joedsalaver | CC BY-SA 4.0 |
+| `public/images/ta-prohm.webp` | [Ta Phrom, Angkor, Camboya, 2013-08-16, DD 41.JPG](https://commons.wikimedia.org/wiki/File:Ta_Phrom,_Angkor,_Camboya,_2013-08-16,_DD_41.JPG) | Diego Delso | CC BY-SA 3.0 |
 
 Files were resized and converted to WebP for the demo. The license terms of each
 source still apply. Follow the source links for the full license text.
