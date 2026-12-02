@@ -49,3 +49,6 @@ next-env.d.ts
 
 # Playwright CLI session artifacts
 .playwright-cli/
+
+# Vercel CLI local link
+.vercel/
