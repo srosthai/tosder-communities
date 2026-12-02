@@ -1,10 +1,12 @@
 const baseElements = {
   rootBox: "w-full",
-  socialButtons: "hidden",
-  socialButtonsBlockButton: "hidden",
-  dividerRow: "hidden",
-  dividerText: "hidden",
-  dividerLine: "hidden",
+  socialButtons: "gap-3",
+  socialButtonsBlockButton:
+    "!h-11 rounded-xl border-border bg-card text-foreground hover:bg-muted",
+  socialButtonsBlockButtonText: "text-sm font-medium text-foreground",
+  dividerRow: "gap-3",
+  dividerText: "text-xs text-muted-foreground",
+  dividerLine: "bg-border",
 };
 
 const lightElements = {
