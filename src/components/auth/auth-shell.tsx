@@ -24,7 +24,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh bg-secondary lg:grid lg:grid-cols-[1.05fr_0.95fr]">
       <style>{`
-        .cl-socialButtons, .cl-socialButtonsRoot, .cl-dividerRow, .cl-footerItem { display: none !important; }
+        .cl-footerItem { display: none !important; }
         form .cl-formFieldInput {
           height: 2.75rem !important;
           max-height: 2.75rem !important;
