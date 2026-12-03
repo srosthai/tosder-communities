@@ -10,6 +10,8 @@ import {
   Users,
 } from "lucide-react";
 import { AdminPageHeader, AdminStatsCard, AdminTable, AdminTd, AdminTh, StatusBadge } from "@/components/admin/admin-ui";
+import { TelegramTestButton } from "@/components/admin/telegram-test-button";
+import { telegramConfigStatus } from "@/lib/telegram";
 import { requireSuperAdmin } from "@/lib/permissions";
 import { getAdminOverview } from "@/db/admin-queries";
 import { formatCurrency, formatDate, pluralize } from "@/lib/utils";
@@ -24,6 +26,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminDashboardPage() {
   const admin = await requireSuperAdmin();
   const overview = await getAdminOverview();
+  const telegram = telegramConfigStatus();
 
   return (
     <div className="space-y-7">
@@ -49,6 +52,8 @@ export default async function AdminDashboardPage() {
           </>
         }
       />
+
+      <TelegramTestButton configured={telegram.hasToken && telegram.hasChatId} />
 
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-5">
         <AdminStatsCard label="Users" value={overview.users.total} hint={`${overview.users.active} active`} />

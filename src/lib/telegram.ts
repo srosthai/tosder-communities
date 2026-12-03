@@ -31,29 +31,64 @@ export function newAccountMessage(account: NewAccount) {
   ].filter(Boolean).join("\n");
 }
 
-export async function notifyNewAccount(account: NewAccount) {
+export function telegramConfigStatus() {
+  return {
+    hasToken: Boolean(process.env.TELEGRAM_BOT_TOKEN),
+    hasChatId: Boolean(process.env.TELEGRAM_CHAT_ID),
+  };
+}
+
+export async function sendTelegramMessage(text: string) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
   if (!token || !chatId) {
-    console.error("Telegram signup notice skipped: set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID.");
-    return false;
+    return {
+      ok: false as const,
+      error: "Telegram is not configured. Add TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID, then restart the server.",
+    };
   }
 
-  const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      chat_id: chatId,
-      text: newAccountMessage(account),
-      parse_mode: "HTML",
-      disable_web_page_preview: true,
-    }),
-    signal: AbortSignal.timeout(8_000),
-  });
+  let response: Response;
+  try {
+    response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: chatId,
+        text,
+        parse_mode: "HTML",
+        disable_web_page_preview: true,
+      }),
+      signal: AbortSignal.timeout(8_000),
+    });
+  } catch {
+    return { ok: false as const, error: "Could not reach Telegram. Check the server network and try again." };
+  }
 
   if (!response.ok) {
-    const detail = await response.text();
-    throw new Error(`Telegram notice failed (${response.status}): ${detail.slice(0, 300)}`);
+    let description = "Telegram rejected the message.";
+    try {
+      const body = await response.json() as { description?: string };
+      if (body.description) description = body.description;
+    } catch {
+      description = `Telegram rejected the message (${response.status}).`;
+    }
+    return { ok: false as const, error: description };
   }
+  return { ok: true as const };
+}
+
+export async function notifyNewAccount(account: NewAccount) {
+  const result = await sendTelegramMessage(newAccountMessage(account));
+  if (!result.ok) throw new Error(result.error);
   return true;
+}
+
+export function testNoticeMessage() {
+  const when = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Phnom_Penh",
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date());
+  return `<b>TosDer test notification</b>\nThis is a test from the admin dashboard.\nSent: ${escapeHtml(when)} (Phnom Penh)`;
 }
