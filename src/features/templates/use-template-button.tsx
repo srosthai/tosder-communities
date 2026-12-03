@@ -46,6 +46,7 @@ export function UseTemplateButton({
           ? "Opening the trip you already copied this month."
           : "Template copied to My Trips.",
       );
+      window.dispatchEvent(new Event("tosder:trips-changed"));
       router.push(`/my-trips/${data.tripId}`);
     } catch {
       toast.error("Could not copy this template. Check your connection.");

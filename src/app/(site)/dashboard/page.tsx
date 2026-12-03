@@ -123,6 +123,7 @@ export default async function DashboardPage() {
                   <div className="relative size-12 shrink-0 overflow-hidden rounded-lg bg-mist">
                     <Image
                       src={template.coverImageUrl}
+                      unoptimized={template.coverImageUrl.startsWith("/api/media/")}
                       alt=""
                       fill
                       sizes="48px"

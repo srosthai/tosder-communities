@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import {
@@ -12,12 +12,13 @@ import { getSiteSettings } from "@/lib/settings";
 import { slugify } from "@/lib/utils";
 import { TEMPLATE_DRAFT_TITLE, templateDraftInputSchema, normalizeTemplateDraft } from "@/lib/template-draft";
 import { templateInputSchema, type TemplateInput } from "@/lib/validations";
+import { OFFICIAL_CREATOR_ID } from "@/lib/official-creator";
 
-async function findOwnedTemplate(id: string, creatorId: string) {
+async function findOwnedTemplate(id: string, creatorId: string, isAdmin: boolean) {
   const [template] = await db
     .select()
     .from(templates)
-    .where(and(eq(templates.id, id), eq(templates.creatorId, creatorId)))
+    .where(and(eq(templates.id, id), isAdmin ? sql`${templates.creatorId} in (${creatorId}, ${OFFICIAL_CREATOR_ID})` : eq(templates.creatorId, creatorId)))
     .limit(1);
   return template ?? null;
 }
@@ -32,7 +33,7 @@ export async function PATCH(
   }
 
   const { id } = await params;
-  const existing = await findOwnedTemplate(id, profile.id);
+  const existing = await findOwnedTemplate(id, profile.id, profile.role === "super_admin");
   if (!existing) {
     return NextResponse.json({ error: "Template not found." }, { status: 404 });
   }
@@ -123,7 +124,7 @@ export async function PATCH(
               : existing.publishedAt,
           updatedAt: new Date(),
         })
-        .where(and(eq(templates.id, id), eq(templates.creatorId, profile.id)));
+        .where(and(eq(templates.id, id), eq(templates.creatorId, existing.creatorId)));
 
       await tx.delete(templateDays).where(eq(templateDays.templateId, id));
 
@@ -138,7 +139,7 @@ export async function PATCH(
           })
           .returning({ id: templateDays.id });
 
-        await tx.insert(templateActivities).values(
+        if (day.activities.length) await tx.insert(templateActivities).values(
           day.activities.map((activity, activityIndex) => ({
             templateDayId: dayRow.id,
             title: activity.title,
@@ -148,6 +149,10 @@ export async function PATCH(
             location: activity.location,
             destinationId: activity.destinationId ?? null,
             description: activity.description,
+            timeLabel: activity.timeLabel,
+            mapUrl: activity.mapUrl,
+            coverImageUrl: activity.coverImageUrl,
+            galleryUrls: activity.galleryUrls,
             estimatedCost: activity.estimatedCost.toFixed(2),
             sortOrder: activityIndex,
           })),
@@ -183,7 +188,7 @@ export async function DELETE(
   }
 
   const { id } = await params;
-  const existing = await findOwnedTemplate(id, profile.id);
+  const existing = await findOwnedTemplate(id, profile.id, profile.role === "super_admin");
   if (!existing) {
     return NextResponse.json({ error: "Template not found." }, { status: 404 });
   }
@@ -191,7 +196,7 @@ export async function DELETE(
   try {
     await db
       .delete(templates)
-      .where(and(eq(templates.id, id), eq(templates.creatorId, profile.id)));
+      .where(and(eq(templates.id, id), eq(templates.creatorId, existing.creatorId)));
 
     revalidatePath("/");
     revalidatePath("/templates");

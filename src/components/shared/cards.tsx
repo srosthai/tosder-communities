@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { CoverMedia } from "@/components/shared/cover-media";
 import Link from "next/link";
 import { ArrowUpRight, Clock3, Heart, MapPin, Users, Wallet } from "lucide-react";
 import { SaveTemplateButton } from "@/features/engagement/engagement-buttons";
@@ -37,6 +38,7 @@ export function TemplateCard({
         >
           <Image
             src={template.coverImageUrl}
+            unoptimized={template.coverImageUrl.startsWith("/api/media/")}
             alt=""
             fill
             sizes={
@@ -171,6 +173,7 @@ export function TemplatePosterCard({
     >
       <Image
         src={template.coverImageUrl}
+        unoptimized={template.coverImageUrl.startsWith("/api/media/")}
         alt=""
         fill
         sizes={
@@ -290,6 +293,7 @@ export function CompactTemplateCard({ template }: { template: TemplateCardData }
       <div className="relative size-24 shrink-0 overflow-hidden rounded-xl bg-mist">
         <Image
           src={template.coverImageUrl}
+          unoptimized={template.coverImageUrl.startsWith("/api/media/")}
           alt=""
           fill
           sizes="96px"
@@ -341,60 +345,64 @@ export function DestinationCard({
     <Link
       href={`/destinations/${destination.slug}`}
       className={cn(
-        "group relative flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-[1.75rem] bg-forest p-5 text-cream",
-        feature && "p-6 sm:p-8",
+        "group relative flex aspect-[4/5] min-w-0 flex-col justify-between overflow-hidden rounded-2xl bg-forest p-4 text-cream sm:p-5",
+        feature && "p-5 sm:p-8",
         className,
       )}
     >
-      <Image
+      <CoverMedia
         src={destination.coverImageUrl}
         alt=""
-        fill
         priority={priority}
         sizes={
           feature
             ? "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 60vw"
             : "(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 25vw"
         }
-        className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+        className="transition-transform duration-700 ease-out group-hover:scale-[1.05]"
       />
       <span className="absolute inset-0 bg-gradient-to-t from-forest via-forest/30 to-forest/5" />
       <span className="absolute inset-0 bg-forest/10 transition-colors duration-500 group-hover:bg-forest/0" />
 
-      <div className="relative z-10 flex items-start justify-between gap-3">
-        <span className="rounded-full bg-cream/95 px-3 py-1.5 text-[0.6rem] font-bold uppercase tracking-[0.12em] text-forest shadow-sm backdrop-blur">
+      <div className="relative z-10 flex min-w-0 items-start justify-between gap-2">
+        <span className="max-w-[70%] truncate rounded-full bg-cream/95 px-2.5 py-1 text-[0.58rem] font-bold uppercase tracking-[0.12em] text-forest shadow-sm backdrop-blur sm:px-3 sm:py-1.5 sm:text-[0.6rem]">
           {destination.category}
         </span>
         {typeof index === "number" && (
           <span
             aria-hidden="true"
-            className="rounded-full bg-forest/60 px-2 py-1 font-heading text-[0.62rem] font-medium tracking-[0.14em] text-cream backdrop-blur-sm"
+            className="shrink-0 rounded-full bg-forest/60 px-2 py-1 font-heading text-[0.62rem] font-medium tracking-[0.14em] text-cream backdrop-blur-sm"
           >
             {String(index + 1).padStart(2, "0")}
           </span>
         )}
       </div>
 
-      <div className={cn("relative z-10 mt-10", feature && "mt-16")}>
-        <p className="flex items-center gap-1.5 text-[0.68rem] text-cream/75">
-          <MapPin className="size-3 text-lime" />
-          {destination.province}
-        </p>
+      <div className="relative z-10 min-w-0">
+        {destination.province !== destination.name && (
+          <p className="flex min-w-0 items-center gap-1.5 text-[0.68rem] text-cream/75">
+            <MapPin className="size-3 shrink-0 text-lime" />
+            <span className="truncate">{destination.province}</span>
+          </p>
+        )}
         <h3
           className={cn(
-            "mt-1.5 font-heading font-semibold leading-[0.98] tracking-[-0.04em] text-cream",
-            feature ? "text-[clamp(2rem,3.4vw,3.4rem)]" : "text-[1.3rem]",
+            "font-heading font-semibold leading-[1.05] tracking-[-0.04em] text-cream",
+            destination.province !== destination.name && "mt-1.5",
+            feature
+              ? "line-clamp-2 text-[clamp(1.8rem,8vw,3.4rem)]"
+              : "line-clamp-2 text-[1.35rem] sm:text-[1.3rem]",
           )}
         >
           {destination.name}
         </h3>
-        <div className="mt-3 flex items-center justify-between gap-3">
-          <p className="text-[0.7rem] text-cream/70">
+        <div className="mt-3 flex items-center justify-between gap-2">
+          <p className="min-w-0 truncate text-[0.7rem] text-cream/70">
             {pluralize(destination.templateCount, "template")}
           </p>
           <span
             className={cn(
-              "arrow-orb flex items-center justify-center rounded-full bg-lime text-forest",
+              "arrow-orb flex shrink-0 items-center justify-center rounded-full bg-lime text-forest",
               feature ? "size-11" : "size-9",
             )}
           >

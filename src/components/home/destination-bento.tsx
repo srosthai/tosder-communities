@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { CoverMedia } from "@/components/shared/cover-media";
 import { ArrowUpRight, MapPin } from "lucide-react";
 import type { DestinationWithCount } from "@/db/queries";
 import { cn, pluralize } from "@/lib/utils";
@@ -22,22 +22,21 @@ function DestinationBentoCard({
     <Link
       href={`/destinations/${destination.slug}`}
       className={cn(
-        "group relative flex flex-col justify-end overflow-hidden rounded-[1.5rem] bg-forest p-5 text-cream sm:p-6",
+        "group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl bg-forest p-4 text-cream sm:p-6",
         className,
       )}
     >
-      <Image
+      <CoverMedia
         src={destination.coverImageUrl}
-        alt={`${destination.name} in ${destination.province}`}
-        fill
+        alt={`${destination.name}, ${destination.province}`}
         sizes={
           feature
             ? "(max-width: 1024px) 100vw, 58vw"
             : "(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 22vw"
         }
-        data-image-drift={feature ? true : undefined}
+        drift={feature}
         className={cn(
-          "object-cover transition-[transform,filter] duration-200 ease-out",
+          "transition-[transform,filter] duration-200 ease-out",
           "group-hover:brightness-[1.04]",
           !feature && "group-hover:scale-[1.04]",
         )}
@@ -51,33 +50,36 @@ function DestinationBentoCard({
         className="absolute inset-0 bg-forest/10 transition-colors duration-500 group-hover:bg-forest/0"
       />
 
-      <div className="relative z-10 flex items-start justify-between gap-3">
-        <span className="rounded-full bg-cream/95 px-3 py-1.5 text-[0.6rem] font-bold uppercase tracking-[0.12em] text-forest backdrop-blur-sm">
+      <div className="relative z-10 flex min-w-0 items-start justify-between gap-2">
+        <span className="max-w-[70%] truncate rounded-full bg-cream/95 px-2.5 py-1 text-[0.58rem] font-bold uppercase tracking-[0.12em] text-forest backdrop-blur-sm sm:px-3 sm:py-1.5 sm:text-[0.6rem]">
           {destination.category}
         </span>
         {size !== "small" && (
           <span
             aria-hidden
-            className="rounded-full bg-forest/55 px-2.5 py-1.5 font-heading text-[0.6rem] font-semibold tracking-[0.14em] text-cream/90 backdrop-blur-sm"
+            className="shrink-0 rounded-full bg-forest/55 px-2.5 py-1.5 font-heading text-[0.6rem] font-semibold tracking-[0.14em] text-cream/90 backdrop-blur-sm"
           >
             {String(index + 1).padStart(2, "0")}
           </span>
         )}
       </div>
 
-      <div className="relative z-10 mt-12">
-        <p className="flex items-center gap-1.5 text-[0.68rem] font-medium text-cream/80">
-          <MapPin className="size-3 text-lime" aria-hidden />
-          {destination.province}
-        </p>
+      <div className="relative z-10 min-w-0">
+        {destination.province !== destination.name && (
+          <p className="flex min-w-0 items-center gap-1.5 text-[0.68rem] font-medium text-cream/80">
+            <MapPin className="size-3 shrink-0 text-lime" aria-hidden />
+            <span className="truncate">{destination.province}</span>
+          </p>
+        )}
         <h3
           className={cn(
-            "mt-1.5 font-heading font-semibold leading-[1.02] tracking-[-0.045em] text-cream",
+            "line-clamp-2 font-heading font-semibold leading-[1.05] tracking-[-0.045em] text-cream",
+            destination.province !== destination.name && "mt-1.5",
             feature
-              ? "text-[clamp(2.2rem,3.5vw,3.5rem)]"
+              ? "text-[clamp(2rem,8vw,3.5rem)]"
               : size === "medium"
-                ? "text-[clamp(1.35rem,1.7vw,1.7rem)]"
-                : "text-[1.15rem] sm:text-[1.3rem]",
+                ? "text-[clamp(1.45rem,1.7vw,1.7rem)]"
+                : "text-[1.25rem] sm:text-[1.3rem]",
           )}
         >
           {destination.name}
@@ -139,13 +141,13 @@ export function DestinationBento({
           hasFullBento ? (
             <div
               data-destination-bento
-              className="mt-9 grid grid-cols-2 gap-3.5 sm:gap-4 lg:grid-cols-12 lg:grid-rows-[320px_240px]"
+              className="mt-9 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-12 lg:grid-rows-[320px_240px]"
             >
               <DestinationBentoCard
                 destination={feature}
                 index={0}
                 size="feature"
-                className="col-span-2 h-[350px] lg:col-span-6 lg:row-span-2 lg:h-full"
+                className="h-[280px] sm:col-span-2 sm:h-[320px] lg:col-span-6 lg:row-span-2 lg:h-full"
               />
               {rest.slice(0, 5).map((destination, index) => {
                 const medium = index < 2;
@@ -158,10 +160,10 @@ export function DestinationBento({
                     className={cn(
                       "lg:h-full",
                       medium
-                        ? "col-span-1 h-[220px] lg:col-span-3"
+                        ? "h-[200px] sm:h-[220px] lg:col-span-3"
                         : index === 4
-                          ? "col-span-2 h-[200px] lg:col-span-2"
-                          : "col-span-1 h-[200px] lg:col-span-2",
+                          ? "h-[180px] sm:col-span-2 sm:h-[200px] lg:col-span-2"
+                          : "h-[180px] sm:h-[200px] lg:col-span-2",
                     )}
                   />
                 );

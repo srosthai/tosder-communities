@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, MapPin, Route } from "lucide-react";
+import { ProvinceAtlasMap } from "@/components/maps/province-atlas-map";
 import { SectionHeading, EmptyState } from "@/components/shared/ui";
 import { TemplateCard } from "@/components/shared/cards";
 import { getViewerId } from "@/lib/auth";
@@ -66,7 +67,8 @@ export default async function DestinationPage({
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-[0.68rem] font-medium text-foreground/70">
                   <MapPin className="size-3 text-travel-deep" />
-                  {destination.province}
+                  {destination.capital ? `${destination.capital}` : destination.province}
+                  {destination.nameKm ? ` · ${destination.nameKm}` : ""}
                 </span>
               </div>
 
@@ -95,21 +97,31 @@ export default async function DestinationPage({
                 </Link>
               </div>
 
-              <dl className="mt-8 grid max-w-md grid-cols-2 gap-3 border-t border-border pt-5">
+              <dl className="mt-8 grid max-w-lg grid-cols-2 gap-3 border-t border-border pt-5 sm:grid-cols-3">
                 <div>
                   <dt className="text-[0.6rem] font-bold uppercase tracking-[0.16em] text-foreground/70">
-                    Province
+                    Capital
                   </dt>
                   <dd className="mt-1 font-heading text-sm font-semibold text-foreground">
-                    {destination.province}
+                    {destination.capital ?? destination.province}
                   </dd>
                 </div>
                 <div>
                   <dt className="text-[0.6rem] font-bold uppercase tracking-[0.16em] text-foreground/70">
-                    Travel style
+                    Region
                   </dt>
                   <dd className="mt-1 font-heading text-sm font-semibold text-foreground">
-                    {destination.category}
+                    {destination.region ?? destination.category}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[0.6rem] font-bold uppercase tracking-[0.16em] text-foreground/70">
+                    Population
+                  </dt>
+                  <dd className="mt-1 font-heading text-sm font-semibold text-foreground">
+                    {destination.population
+                      ? `${destination.population.toLocaleString("en-US")}${destination.populationYear ? ` · ${destination.populationYear}` : ""}`
+                      : "—"}
                   </dd>
                 </div>
               </dl>
@@ -117,6 +129,9 @@ export default async function DestinationPage({
 
             <div className="relative">
               <div className="relative aspect-[4/5] overflow-hidden rounded-[2.5rem_2.5rem_2.5rem_7rem] border-[8px] border-card bg-muted shadow-float">
+                {destination.code ? (
+                  <ProvinceAtlasMap highlightSlug={destination.slug} className="absolute inset-0" />
+                ) : (
                 <Image
                   src={destination.coverImageUrl}
                   alt=""
@@ -125,10 +140,11 @@ export default async function DestinationPage({
                   sizes="(max-width: 1024px) 100vw, 45vw"
                   className="object-cover"
                 />
+                )}
                 <span className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-forest/70 to-transparent" />
                 <span className="absolute bottom-5 left-5 inline-flex items-center gap-1.5 rounded-full bg-card/95 px-3 py-1.5 text-[0.66rem] font-semibold text-foreground backdrop-blur">
                   <MapPin className="size-3 text-travel-deep" />
-                  {destination.province}, Cambodia
+                  {destination.name}, Cambodia
                 </span>
               </div>
               <div
@@ -142,11 +158,37 @@ export default async function DestinationPage({
         </div>
       </section>
 
+      {destination.code ? (
+        <section className="mx-auto w-full max-w-[1320px] px-5 py-14 sm:px-8">
+          <SectionHeading
+            eyebrow="Province record"
+            title="The shape and the facts."
+            description="The outline is the supplied boundary. Population is the 2019 census. Area is a published figure, not calculated from the map."
+          />
+          <dl className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              ["Map code", destination.code],
+              ["Khmer", destination.nameKm],
+              ["Area", destination.areaKm2 ? `${destination.areaKm2.toLocaleString("en-US")} km²` : null],
+              ["Borders", destination.borders?.length ? destination.borders.join(", ") : null],
+            ].map(([label, value]) => (
+              <div key={label} className="rounded-2xl border border-border bg-card p-4">
+                <dt className="text-[0.6rem] font-bold uppercase tracking-[0.16em] text-foreground/70">{label}</dt>
+                <dd className="mt-2 text-sm font-semibold leading-6 text-foreground">{value ?? "—"}</dd>
+              </div>
+            ))}
+          </dl>
+          {destination.travelTips ? (
+            <p className="mt-4 max-w-3xl text-sm leading-7 text-foreground/70">{destination.travelTips}</p>
+          ) : null}
+        </section>
+      ) : null}
+
       <section className="mx-auto w-full max-w-[1320px] px-5 py-14 sm:px-8 sm:py-20">
         <SectionHeading
           eyebrow="Nearby routes"
-          title="Routes through this place."
-          description="Published templates from the community that pass through this destination."
+          title="Routes through this province."
+          description="Published templates from the community that pass through this province."
           href={`/templates?province=${encodeURIComponent(destination.province)}`}
           linkLabel={`All ${destination.province} routes`}
         />

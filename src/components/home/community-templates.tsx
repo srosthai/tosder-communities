@@ -28,6 +28,7 @@ function FeaturedTemplate({ template }: { template: TemplateCardData }) {
           >
             <Image
               src={template.coverImageUrl}
+              unoptimized={template.coverImageUrl.startsWith("/api/media/")}
               alt={`Cover photo for ${template.title}`}
               fill
               sizes="(max-width: 1024px) 100vw, 42vw"
@@ -150,6 +151,7 @@ function CompactTemplateRow({ template }: { template: TemplateCardData }) {
       >
         <Image
           src={template.coverImageUrl}
+          unoptimized={template.coverImageUrl.startsWith("/api/media/")}
           alt={`Cover photo for ${template.title}`}
           fill
           sizes="84px"

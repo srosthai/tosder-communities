@@ -18,7 +18,7 @@ export function StepProgress({
   return (
     <nav
       aria-label="Trip studio steps"
-      className="rounded-2xl border border-border bg-card p-3 sm:p-4"
+      className="rounded-[14px] border border-border bg-card px-3 py-3 sm:px-4"
     >
       <div className="sm:hidden">
         <div className="flex items-center justify-between gap-2 text-[0.65rem]">
@@ -85,39 +85,33 @@ export function StepProgress({
         </div>
       </div>
 
-      <ol className="hidden items-stretch sm:grid sm:grid-cols-4 sm:gap-1">
+      <ol className="hidden items-stretch sm:grid sm:grid-cols-4 sm:gap-2">
         {STUDIO_STEPS.map((item, index) => {
           const stepIndex = index as StudioStep;
           const current = step === stepIndex;
           const complete = stepIndex < step;
           const reachable = stepIndex <= maxStep;
           return (
-            <li key={item.id} className="relative">
-              {index < STUDIO_STEPS.length - 1 && (
-                <span
-                  aria-hidden
-                  className="absolute right-[-0.35rem] top-4 z-0 h-px w-[calc(100%-2rem)] bg-border"
-                />
-              )}
+            <li key={item.id}>
               <button
                 type="button"
                 onClick={() => reachable && onStepSelect(stepIndex)}
                 disabled={!reachable}
                 aria-current={current ? "step" : undefined}
                 className={cn(
-                  "relative z-10 flex w-full items-center gap-2.5 rounded-xl border px-2.5 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-45",
+                  "flex min-h-16 w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                   current
-                    ? "border-lime bg-accent text-accent-foreground"
+                    ? "bg-lime-soft text-forest"
                     : complete
-                      ? "border-transparent bg-transparent text-foreground hover:bg-muted/60"
-                      : "border-transparent bg-transparent text-muted-foreground hover:bg-muted/40",
+                      ? "text-foreground hover:bg-muted/60"
+                      : "text-muted-foreground disabled:cursor-not-allowed",
                 )}
               >
                 <span
                   className={cn(
-                    "nums flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-bold",
+                    "nums flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-bold",
                     current
-                      ? "bg-lime text-forest"
+                      ? "bg-forest text-lime"
                       : complete
                         ? "bg-success/15 text-success"
                         : "bg-muted text-muted-foreground",
@@ -126,11 +120,11 @@ export function StepProgress({
                   {complete ? <Check aria-hidden className="size-4" /> : index + 1}
                 </span>
                 <span className="min-w-0">
-                  <span className="block truncate text-[0.72rem] font-semibold">
+                  <span className="block text-xs font-semibold leading-4">
                     {item.label}
                   </span>
-                  <span className="mt-0.5 hidden truncate text-[0.6rem] text-muted-foreground xl:block">
-                    {item.description}
+                  <span className="mt-1 hidden text-[0.65rem] leading-4 text-muted-foreground lg:block">
+                    {current ? "Current step" : complete ? "Completed" : "Upcoming"}
                   </span>
                 </span>
               </button>

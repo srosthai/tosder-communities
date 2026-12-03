@@ -60,6 +60,10 @@ export type ItineraryActivity = {
   location: string;
   destinationId?: string | null;
   destinationName?: string | null;
+  mapUrl?: string;
+  coverImageUrl?: string;
+  galleryUrls?: string[];
+  timeLabel?: string;
   description: string;
   estimatedCost: number;
   /** True when no usable estimate was recorded. Explicit $0 is a real Free. */

@@ -51,6 +51,10 @@ function initialDraft(activity: ActivityState | null): ActivityState {
       estimatedCost: 0,
       status: "planned",
       sourceActivityId: null,
+      mapUrl: "",
+      coverImageUrl: "",
+      galleryUrls: [],
+      timeLabel: "",
     };
   }
   return { ...activity };

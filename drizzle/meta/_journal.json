@@ -15,6 +15,27 @@
       "when": 1796112359789,
       "tag": "0001_awesome_sprite",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796300000000,
+      "tag": "0002_province_atlas",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796400000000,
+      "tag": "0003_activity_media",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796500000000,
+      "tag": "0004_activity_cover",
+      "breakpoints": true
     }
   ]
 }

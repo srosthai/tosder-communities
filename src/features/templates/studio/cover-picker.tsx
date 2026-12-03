@@ -2,10 +2,11 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { Check, ImageIcon, Images, Link2, Upload } from "lucide-react";
+import { Check, ImageIcon, Images, Link2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PhotoUpload } from "@/components/shared/photo-upload";
 import { cn } from "@/lib/utils";
 import {
   buildCoverLibrary,
@@ -39,7 +40,7 @@ export function CoverPicker({
 
   return (
     <div id="studio-cover" className="scroll-mt-28">
-      <div className="overflow-hidden rounded-2xl border border-border bg-card">
+      <div className="overflow-hidden rounded-[14px] border border-border bg-card">
         <div className="relative aspect-[16/9] bg-mist">
           {state.coverImageUrl ? (
             <Image
@@ -47,6 +48,7 @@ export function CoverPicker({
               alt={state.title ? `${state.title} cover preview` : "Trip cover preview"}
               fill
               sizes="(max-width: 1024px) 100vw, 720px"
+              unoptimized={state.coverImageUrl.startsWith("/api/media/")}
               className="object-cover"
             />
           ) : (
@@ -73,10 +75,7 @@ export function CoverPicker({
           </div>
         </div>
         <div className="flex flex-col gap-2 border-t border-border p-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs leading-5 text-muted-foreground">
-            A cover is required, so this one can&apos;t be removed. Pick another
-            real destination photo to replace it.
-          </p>
+          <PhotoUpload onUpload={onCoverChange} label="Upload cover photo" />
           <Button
             type="button"
             variant="outline"
@@ -110,8 +109,7 @@ export function CoverPicker({
             </p>
           )}
           <p className="mt-2 text-[0.68rem] leading-5 text-muted-foreground">
-            Advanced fallback only. Direct uploads aren&apos;t available in this MVP
-            because there is no image storage service.
+            You can also use a photo URL.
           </p>
         </div>
       )}
@@ -184,6 +182,7 @@ export function CoverPicker({
                   <span className="relative block aspect-[4/3]">
                     <Image
                       src={item.image}
+                      unoptimized={item.image.startsWith("/api/media/")}
                       alt=""
                       fill
                       sizes="(max-width: 640px) 33vw, 180px"
@@ -218,14 +217,6 @@ export function CoverPicker({
           </div>
         )}
 
-        <div className="mt-3 flex items-start gap-2 rounded-xl bg-muted/50 px-3 py-2.5 text-[0.68rem] leading-5 text-muted-foreground">
-          <Upload aria-hidden className="mt-0.5 size-3.5 shrink-0 text-travel-deep" />
-          <p>
-            Direct photo uploads aren&apos;t available in this MVP — there is no
-            image storage service connected. Every image here is a real
-            destination cover or an explicit URL you provide.
-          </p>
-        </div>
       </div>
     </div>
   );

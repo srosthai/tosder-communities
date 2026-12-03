@@ -29,6 +29,10 @@ export const activityInputSchema = z.object({
   sortOrder: z.number().int().min(0).default(0),
   status: z.enum(ACTIVITY_STATUSES).optional().default("planned"),
   sourceActivityId: z.string().max(200).nullable().optional(),
+  timeLabel: z.string().trim().max(160).default(""),
+  mapUrl: z.string().trim().max(2048).refine((value) => !value || /^https?:\/\//i.test(value) && URL.canParse(value), "Enter a valid map link.").default(""),
+  coverImageUrl: imageUrlSchema.or(z.literal("")).default(""),
+  galleryUrls: z.array(imageUrlSchema).max(6, "Choose no more than 6 gallery photos.").default([]),
 });
 
 export const dayInputSchema = z.object({

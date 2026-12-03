@@ -269,6 +269,7 @@ export function ItineraryPanel({
                           {stop.coverImageUrl ? (
                             <Image
                               src={stop.coverImageUrl}
+                              unoptimized={stop.coverImageUrl.startsWith("/api/media/")}
                               alt=""
                               fill
                               sizes="64px"
@@ -286,7 +287,7 @@ export function ItineraryPanel({
                             <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                               <span className="nums inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-forest px-2 py-1 text-[0.58rem] font-medium text-cream">
                                 <Clock3 aria-hidden className="size-2.5 text-lime" />
-                                {formatClockTime(stop.startTime)} – {formatClockTime(stop.endTime)}
+                                {stop.timeLabel || `${formatClockTime(stop.startTime)} – ${formatClockTime(stop.endTime)}`}
                               </span>
                               <span className="whitespace-nowrap rounded-full border border-border bg-muted px-2 py-1 text-[0.58rem] font-medium text-travel-deep">
                                 {stop.activityType}
@@ -331,6 +332,7 @@ export function ItineraryPanel({
                               {stop.description}
                             </p>
                           )}
+                          {stop.mapUrl && <a className="relative z-30 mt-2 inline-block text-xs font-semibold underline" href={stop.mapUrl} target="_blank" rel="noopener noreferrer">Open map</a>}
                         </div>
                       </div>
                     </article>

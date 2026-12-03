@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Camera, Images, Info, Sparkles } from "lucide-react";
+import { Camera, Images, Sparkles } from "lucide-react";
 import { CoverPicker } from "./cover-picker";
 import {
   buildCoverLibrary,
@@ -44,12 +44,11 @@ export function StepGallery({
           Show them what it&apos;s like.
         </h2>
         <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
-          The public gallery is built from your cover and the real covers of the
-          destinations on your route. There is no separate gallery to upload to.
+          Choose a cover and preview photos added to your activities.
         </p>
       </header>
 
-      <section className="rounded-2xl border border-border bg-card p-4 sm:p-6">
+      <section className="rounded-[14px] border border-border bg-card p-4 sm:p-6">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
           <div>
             <h3 className="flex items-center gap-2 font-heading text-lg font-semibold tracking-[-0.02em] text-foreground">
@@ -76,7 +75,7 @@ export function StepGallery({
         />
       </section>
 
-      <section className="rounded-2xl border border-border bg-card p-4 sm:p-6">
+      <section className="rounded-[14px] border border-border bg-card p-4 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h3 className="flex items-center gap-2 font-heading text-lg font-semibold tracking-[-0.02em] text-foreground">
@@ -84,8 +83,7 @@ export function StepGallery({
               Gallery preview
             </h3>
             <p className="mt-1 max-w-xl text-xs leading-5 text-muted-foreground">
-              This is the gallery travelers will see: the cover plus the covers
-              of destination-linked stops, deduped by image.
+              This is the gallery travelers will see, including activity photos.
             </p>
           </div>
           <span className="rounded-full border border-border bg-muted px-2.5 py-1 text-[0.6rem] font-medium text-muted-foreground">
@@ -104,7 +102,8 @@ export function StepGallery({
                 )}
               >
                 <Image
-                  src={item.src}
+                   src={item.src}
+                   unoptimized={item.src.startsWith("/api/media/")}
                   alt={item.alt}
                   fill
                   sizes={
@@ -130,6 +129,7 @@ export function StepGallery({
                   <p className="mt-0.5 line-clamp-2 font-heading text-[0.82rem] font-semibold leading-tight tracking-[-0.015em] text-cream">
                     {item.caption}
                   </p>
+                  {!item.isCover && <button type="button" className="mt-2 rounded bg-lime px-2 py-1 text-xs font-semibold text-forest" onClick={() => onCoverChange(item.src)}>Use as cover</button>}
                 </div>
               </div>
             ))}
@@ -146,22 +146,12 @@ export function StepGallery({
           </div>
         )}
 
-        <div className="mt-4 flex items-start gap-2 rounded-xl bg-muted/50 px-3 py-2.5 text-[0.68rem] leading-5 text-muted-foreground">
-          <Info aria-hidden className="mt-0.5 size-3.5 shrink-0 text-travel-deep" />
-          <p>
-            Captions are derived from the destination and stop names. They are not
-            stored as separate gallery fields, so this studio doesn&apos;t offer
-            editable captions. Direct uploads and gallery ordering also aren&apos;t
-            supported by the current schema.
-          </p>
-        </div>
       </section>
 
-      <div className="flex items-start gap-2 rounded-2xl border border-border bg-card px-4 py-3 text-xs leading-5 text-muted-foreground">
+      <div className="flex items-start gap-2 rounded-[14px] border border-border bg-card px-4 py-3 text-xs leading-5 text-muted-foreground">
         <Sparkles aria-hidden className="mt-0.5 size-4 shrink-0 text-travel-deep" />
         <p>
-          Want more photos? Link more stops to destinations in step 2. Each linked
-          destination can contribute its real cover once.
+          Add activity photos in the route editor to include them in your gallery.
         </p>
       </div>
     </div>

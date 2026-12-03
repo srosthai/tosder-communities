@@ -106,7 +106,7 @@ export function StepReview({
   onDelete: () => void;
 }) {
   const costs = summarizeCosts(state.days);
-  const comparison = budgetComparison(costs.total, state.estimatedBudget);
+  const comparison = budgetComparison(costs.total, Number(state.estimatedBudget) || 0);
   const provinces = derivedProvinces(state, destinations);
   const ready = blocking.length === 0;
 
@@ -125,12 +125,13 @@ export function StepReview({
         </p>
       </header>
 
-      <section className="overflow-hidden rounded-2xl border border-border bg-card">
+      <section className="overflow-hidden rounded-[14px] border border-border bg-card">
         <div className="grid gap-0 md:grid-cols-[0.9fr_1.1fr]">
           <div className="relative aspect-[16/10] bg-mist md:aspect-auto md:min-h-[250px]">
             {state.coverImageUrl ? (
               <Image
                 src={state.coverImageUrl}
+                unoptimized={state.coverImageUrl.startsWith("/api/media/")}
                 alt={state.title ? `${state.title} cover` : "Route cover"}
                 fill
                 sizes="(max-width: 768px) 100vw, 420px"
@@ -194,7 +195,7 @@ export function StepReview({
               </div>
               <div className="rounded-xl bg-muted/50 px-2.5 py-2">
                 <p className="nums font-semibold text-foreground">
-                  {formatCurrency(state.estimatedBudget)}
+                  {formatCurrency(Number(state.estimatedBudget) || 0)}
                 </p>
                 <p className="text-[0.58rem] text-muted-foreground">
                   your estimate
@@ -362,7 +363,7 @@ export function StepReview({
         )}
       </section>
 
-      <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+      <section className="rounded-[14px] border border-border bg-card p-4 sm:p-5">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <h3 className="font-heading text-lg font-semibold tracking-[-0.02em] text-foreground">
@@ -431,8 +432,7 @@ export function StepReview({
                           <span className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
                             <span className="inline-flex items-center gap-1">
                               <Clock3 aria-hidden className="size-2.5" />
-                              {formatTime(activity.startTime)} –{" "}
-                              {formatTime(activity.endTime)}
+                              {activity.timeLabel || `${formatTime(activity.startTime)} – ${formatTime(activity.endTime)}`}
                             </span>
                             <span className="inline-flex min-w-0 items-center gap-1">
                               <MapPin aria-hidden className="size-2.5 shrink-0" />
@@ -454,7 +454,7 @@ export function StepReview({
       </section>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+        <section className="rounded-[14px] border border-border bg-card p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <h3 className="flex items-center gap-2 font-heading text-base font-semibold tracking-[-0.02em] text-foreground">
               <Images aria-hidden className="size-4 text-travel-deep" />
@@ -474,6 +474,7 @@ export function StepReview({
                 >
                   <Image
                     src={item.src}
+                    unoptimized={item.src.startsWith("/api/media/")}
                     alt={item.alt}
                     fill
                     sizes="110px"
@@ -498,7 +499,7 @@ export function StepReview({
           </p>
         </section>
 
-        <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+        <section className="rounded-[14px] border border-border bg-card p-4 sm:p-5">
           <h3 className="flex items-center gap-2 font-heading text-base font-semibold tracking-[-0.02em] text-foreground">
             <Wallet aria-hidden className="size-4 text-travel-deep" />
             Budget and status
@@ -513,7 +514,7 @@ export function StepReview({
             <div className="flex items-center justify-between gap-2">
               <dt className="text-muted-foreground">Your estimate</dt>
               <dd className="nums font-semibold text-foreground">
-                {formatCurrency(state.estimatedBudget)}
+                {formatCurrency(Number(state.estimatedBudget) || 0)}
               </dd>
             </div>
             <div className="flex items-center justify-between gap-2">
@@ -567,7 +568,7 @@ export function StepReview({
         </div>
       )}
 
-      <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+      <section className="rounded-[14px] border border-border bg-card p-4 sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h3 className="font-heading text-lg font-semibold tracking-[-0.02em] text-foreground">

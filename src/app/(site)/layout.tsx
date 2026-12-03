@@ -6,6 +6,7 @@ import { getOptionalProfile } from "@/lib/auth";
 import { isSuperAdmin } from "@/lib/permissions";
 import { Wordmark } from "@/components/brand/tosder-mark";
 import Link from "next/link";
+import { getSavedTemplateCount, getTripCount } from "@/lib/saved-templates";
 
 export default async function SiteLayout({ children }: { children: ReactNode }) {
   const [settings, profile] = await Promise.all([
@@ -37,6 +38,10 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
     );
   }
 
+  const [savedCount, tripCount] = profile?.status === "active"
+    ? await Promise.all([getSavedTemplateCount(profile.id), getTripCount(profile.id)])
+    : [0, 0];
+
   return (
     <div className="site-shell flex min-h-dvh flex-col">
       <a
@@ -45,7 +50,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
       >
         Skip to content
       </a>
-      <SiteNavbar signedIn={Boolean(profile)} />
+      <SiteNavbar key={profile?.id ?? "guest"} signedIn={Boolean(profile)} initialSavedCount={savedCount} initialTripCount={tripCount} />
       <main id="main" className="flex-1">
         {children}
       </main>

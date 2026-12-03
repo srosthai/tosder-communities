@@ -337,6 +337,10 @@ export function TripWorkspace({
               sortOrder: activityIndex,
               status: activity.status,
               sourceActivityId: activity.sourceActivityId,
+              mapUrl: activity.mapUrl,
+              coverImageUrl: activity.coverImageUrl,
+              galleryUrls: activity.galleryUrls,
+              timeLabel: activity.timeLabel,
             })),
           })),
         }),
@@ -408,6 +412,7 @@ export function TripWorkspace({
         return;
       }
       toast.success("Trip deleted.");
+      window.dispatchEvent(new Event("tosder:trips-changed"));
       router.push("/my-trips");
       router.refresh();
     } catch {
@@ -784,7 +789,7 @@ export function TripWorkspace({
             <TabsList
               variant="line"
               aria-label="Trip workspace sections"
-              className="!h-auto w-full justify-start gap-0 overflow-x-auto rounded-none bg-transparent p-0"
+              className="!h-auto w-full justify-start gap-0 overflow-x-auto overflow-y-hidden rounded-none bg-transparent p-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
               <TabsTrigger
                 value="itinerary"

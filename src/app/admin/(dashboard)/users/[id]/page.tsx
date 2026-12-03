@@ -124,7 +124,7 @@ export default async function AdminUserDetailPage({
                   <AdminTd>
                     <div className="flex items-center gap-2.5">
                       <div className="relative size-9 shrink-0 overflow-hidden rounded-md bg-muted">
-                        <Image src={template.coverImageUrl} alt="" fill sizes="36px" className="object-cover" />
+                        {template.coverImageUrl && <Image src={template.coverImageUrl} unoptimized={template.coverImageUrl.startsWith("/api/media/")} alt="" fill sizes="36px" className="object-cover" />}
                       </div>
                       <div>
                         <p className="text-xs font-semibold">{template.title}</p>

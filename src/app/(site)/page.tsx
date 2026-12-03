@@ -29,12 +29,12 @@ import {
 export const dynamic = "force-dynamic";
 
 const bentoOrder = [
-  "angkor-wat",
-  "koh-rong",
-  "bayon-temple",
-  "kep-crab-market",
-  "royal-palace",
-  "bokor-mountain",
+  "siem-reap",
+  "preah-sihanouk",
+  "phnom-penh",
+  "kep",
+  "kampot",
+  "mondulkiri",
 ];
 
 export default async function HomePage() {
@@ -57,9 +57,9 @@ export default async function HomePage() {
     ...destinations.filter((item) => !bentoOrder.includes(item.slug)),
   ].slice(0, 6);
 
-  const heroAngkor = destinationBySlug.get("angkor-wat");
-  const heroKohRong = destinationBySlug.get("koh-rong");
-  const heroPalace = destinationBySlug.get("royal-palace");
+  const heroAngkor = destinationBySlug.get("siem-reap");
+  const heroKohRong = destinationBySlug.get("preah-sihanouk");
+  const heroPalace = destinationBySlug.get("phnom-penh");
 
   const featuredTemplate = trending[0];
   const compactTemplates = trending.slice(1, 4);
@@ -91,7 +91,7 @@ export default async function HomePage() {
                 Discover Cambodia
                 <span aria-hidden className="hidden h-px w-10 bg-cream/25 sm:block" />
                 <span className="font-khmer text-xs font-medium normal-case tracking-normal text-cream/70">
-                  រីករាយដំណើរ
+                  រីករាយក្នុងការធ្វើដំណើរកំសាន្ត
                 </span>
               </p>
 
@@ -287,10 +287,10 @@ export default async function HomePage() {
                     </span>
                     <span>
                       <span className="block font-heading text-[0.72rem] font-semibold leading-tight text-forest">
-                        {heroAngkor?.name ?? "Angkor Wat"}
+                        {heroAngkor?.name ?? "Siem Reap"}
                       </span>
                       <span className="block text-[0.56rem] uppercase tracking-[0.13em] text-forest/70">
-                        {heroAngkor?.province ?? "Siem Reap"}
+                        {heroAngkor?.region ?? "Northwest"}
                       </span>
                     </span>
                   </div>
@@ -313,7 +313,7 @@ export default async function HomePage() {
                     </div>
                   </div>
                   <div className="pointer-events-none absolute -bottom-3 left-2 z-10 rounded-full bg-white/95 px-2.5 py-1.5 text-[0.55rem] font-bold uppercase tracking-[0.1em] text-forest shadow-sm">
-                    {heroPalace?.province ?? "Phnom Penh"}
+                    {heroPalace?.name ?? "Phnom Penh"}
                   </div>
                 </div>
 
@@ -339,7 +339,7 @@ export default async function HomePage() {
                   </div>
                   <div className="pointer-events-none absolute bottom-2 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-white/95 px-2.5 py-1.5 text-[0.55rem] font-bold uppercase tracking-[0.1em] text-forest shadow-sm">
                     <MapPin className="size-2.5 text-travel-deep" aria-hidden />
-                    {heroKohRong?.name ?? "Koh Rong"}
+                    {heroKohRong?.name ?? "Preah Sihanouk"}
                   </div>
                 </div>
 

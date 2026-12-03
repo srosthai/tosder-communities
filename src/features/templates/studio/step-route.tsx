@@ -116,7 +116,7 @@ export function StepRoute({
     destinations.map((destination) => [destination.id, destination]),
   );
   const costs = summarizeCosts(state.days);
-  const comparison = budgetComparison(costs.total, state.estimatedBudget);
+  const comparison = budgetComparison(costs.total, Number(state.estimatedBudget) || 0);
 
   const errorFor = (path: string) =>
     issues.find((issue) => issue.path === path)?.message;
@@ -177,7 +177,7 @@ export function StepRoute({
         </p>
       </header>
 
-      <div className="rounded-2xl border border-border bg-card p-3 sm:p-4">
+      <div className="rounded-[14px] border border-border bg-card p-3 sm:p-4">
         <div className="flex items-center justify-between gap-3">
           <p className="flex items-center gap-2 text-xs font-semibold text-foreground">
             <CalendarDays aria-hidden className="size-4 text-travel-deep" />
@@ -200,26 +200,19 @@ export function StepRoute({
                 type="button"
                 onClick={() => onSelectDay(day.id)}
                 aria-pressed={active}
+                aria-label={`Day ${index + 1}, ${pluralize(day.activities.length, "stop")}`}
                 className={cn(
-                  "flex h-14 min-w-[92px] shrink-0 flex-col items-start justify-center rounded-xl border px-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                  "flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg border px-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                   active
                     ? "border-lime bg-accent text-accent-foreground"
                     : "border-border bg-background text-foreground hover:bg-muted",
                 )}
               >
-                <span
-                  className={cn(
-                    "text-[0.55rem] font-bold uppercase tracking-[0.12em]",
-                    active ? "text-travel-deep" : "text-muted-foreground",
-                  )}
-                >
-                  Day
+                <span className="text-xs font-semibold">
+                  Day {index + 1}
                 </span>
-                <span className="nums flex w-full items-baseline justify-between gap-2 text-sm font-semibold">
-                  {String(index + 1).padStart(2, "0")}
-                  <span className="text-[0.58rem] font-normal text-muted-foreground">
-                    {day.activities.length} {day.activities.length === 1 ? "stop" : "stops"}
-                  </span>
+                <span className="text-[0.65rem] text-muted-foreground">
+                  {day.activities.length}
                 </span>
               </button>
             );
@@ -229,7 +222,7 @@ export function StepRoute({
             type="button"
             onClick={onAddDay}
             disabled={state.days.length >= 14}
-            className="flex h-14 min-w-[92px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-dashed border-border bg-background px-3 text-xs font-medium text-muted-foreground transition-colors hover:border-travel/40 hover:text-foreground disabled:pointer-events-none disabled:opacity-40"
+            className="flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-dashed border-border bg-background px-3 text-xs font-medium text-muted-foreground transition-colors hover:border-travel/40 hover:text-foreground disabled:pointer-events-none disabled:opacity-40"
           >
             <Plus aria-hidden className="size-3.5" />
             Add day
@@ -243,7 +236,7 @@ export function StepRoute({
       </div>
 
       {selectedDay && (
-        <section className="rounded-2xl border border-border bg-card">
+        <section className="rounded-[14px] border border-border bg-card">
           <div className="p-4 sm:p-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div className="flex min-w-0 items-start gap-3">
@@ -414,19 +407,20 @@ export function StepRoute({
                         {activityIndex + 1}
                       </span>
 
-                      <div className="group relative overflow-hidden rounded-2xl border border-border bg-background transition-colors hover:border-foreground/25">
+                      <div className="group relative overflow-hidden rounded-xl border border-border bg-background transition-colors hover:border-foreground/25">
                         <button
                           type="button"
                           onClick={() => onEditActivity(selectedDay.id, activity)}
-                          className="flex w-full items-start gap-3 rounded-2xl p-3 pr-12 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:gap-3.5"
+                          className="flex w-full items-start gap-3 rounded-xl p-3 pr-12 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:gap-3.5"
                           aria-label={`Edit stop ${activityIndex + 1}: ${
                             activity.title || "untitled stop"
                           }`}
                         >
                           <span className="relative size-14 shrink-0 overflow-hidden rounded-xl bg-secondary">
-                            {destination?.coverImageUrl ? (
+                            {(activity.coverImageUrl || activity.galleryUrls[0] || destination?.coverImageUrl) ? (
                               <Image
-                                src={destination.coverImageUrl}
+                                src={activity.coverImageUrl || activity.galleryUrls[0] || destination?.coverImageUrl || ""}
+                                unoptimized={(activity.coverImageUrl || activity.galleryUrls[0] || destination?.coverImageUrl || "").startsWith("/api/media/")}
                                 alt=""
                                 fill
                                 sizes="56px"
@@ -471,8 +465,7 @@ export function StepRoute({
 
                             <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.68rem] text-muted-foreground">
                               <span className="nums inline-flex items-center gap-1">
-                                {formatTime(activity.startTime)} –{" "}
-                                {formatTime(activity.endTime)}
+                                {activity.timeLabel || `${formatTime(activity.startTime)} – ${formatTime(activity.endTime)}`}
                               </span>
                               <span className="inline-flex min-w-0 items-center gap-1">
                                 <MapPin aria-hidden className="size-3 shrink-0" />
@@ -620,7 +613,7 @@ export function StepRoute({
         </section>
       )}
 
-      <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+      <section className="rounded-[14px] border border-border bg-card p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="text-[0.6rem] font-bold uppercase tracking-[0.16em] text-travel-deep">
@@ -638,7 +631,7 @@ export function StepRoute({
               Your estimate
             </p>
             <p className="nums text-sm font-semibold text-foreground">
-              {formatCurrency(state.estimatedBudget)}
+              {formatCurrency(Number(state.estimatedBudget) || 0)}
             </p>
           </div>
         </div>

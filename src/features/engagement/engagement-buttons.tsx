@@ -34,6 +34,7 @@ export function SaveTemplateButton({
             return;
           }
           setSaved(result.saved);
+          window.dispatchEvent(new Event("tosder:saved-templates-changed"));
           toast.success(result.saved ? "Saved to My Trips." : "Removed from saved.");
         })
       }

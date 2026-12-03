@@ -54,7 +54,7 @@ function StopPreview({
               }
             : null,
         )
-      : null;
+      : stop.mapUrl || null;
 
   const horizontal = variant === "card";
 
@@ -72,6 +72,7 @@ function StopPreview({
           >
             <Image
               src={stop.coverImageUrl}
+              unoptimized={stop.coverImageUrl.startsWith("/api/media/")}
               alt=""
               fill
               sizes={horizontal ? "88px" : "(max-width: 640px) 100vw, 360px"}
@@ -96,7 +97,7 @@ function StopPreview({
             </span>
             <span className="nums inline-flex items-center gap-1 text-[0.62rem] text-muted-foreground">
               <Clock3 aria-hidden className="size-3" />
-              {formatClockTime(stop.startTime)} – {formatClockTime(stop.endTime)}
+              {stop.timeLabel || `${formatClockTime(stop.startTime)} – ${formatClockTime(stop.endTime)}`}
             </span>
             <span className="nums rounded-full bg-lime px-2 py-0.5 text-[0.6rem] font-bold text-forest">
               {stop.estimatedCost > 0 ? formatCurrency(stop.estimatedCost) : "Free"}
@@ -465,6 +466,7 @@ export function MapPanel({
                         {stop.coverImageUrl ? (
                           <Image
                             src={stop.coverImageUrl}
+                            unoptimized={stop.coverImageUrl.startsWith("/api/media/")}
                             alt=""
                             fill
                             sizes="56px"

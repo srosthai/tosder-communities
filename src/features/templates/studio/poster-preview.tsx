@@ -25,7 +25,7 @@ export function PosterPreview({
     <article
       aria-label="Live poster card preview"
       className={
-        "group relative flex aspect-[4/5] min-h-[300px] flex-col overflow-hidden rounded-[1.75rem] bg-forest text-cream " +
+        "group relative flex aspect-[4/5] min-h-[300px] flex-col overflow-hidden rounded-[18px] bg-forest text-cream " +
         (className ?? "")
       }
     >
@@ -33,6 +33,7 @@ export function PosterPreview({
         <Image
           key={state.coverImageUrl}
           src={state.coverImageUrl}
+          unoptimized={state.coverImageUrl.startsWith("/api/media/")}
           alt=""
           fill
           sizes="(max-width: 1024px) 400px, 30vw"
@@ -70,7 +71,9 @@ export function PosterPreview({
             </span>
             <span className="inline-flex items-center gap-1 rounded-full bg-cream/15 px-2 py-1 text-[0.58rem] font-medium text-cream backdrop-blur-sm">
               <Wallet aria-hidden className="size-2.5 text-lime" />
-              {formatCurrency(state.estimatedBudget)}
+              {/^\d+(?:\.\d{1,2})?$/.test(state.estimatedBudget) && Number(state.estimatedBudget) <= 100000
+                ? formatCurrency(Number(state.estimatedBudget))
+                : "Budget not set"}
             </span>
           </div>
 

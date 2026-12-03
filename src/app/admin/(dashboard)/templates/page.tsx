@@ -9,6 +9,7 @@ import { requireSuperAdmin } from "@/lib/permissions";
 import { getAdminTemplates } from "@/db/admin-queries";
 import { TRAVEL_CATEGORIES } from "@/lib/types";
 import { formatDate, pluralize } from "@/lib/utils";
+import { OFFICIAL_CREATOR_ID } from "@/lib/official-creator";
 
 export const metadata: Metadata = {
   title: "Travel templates",
@@ -43,6 +44,7 @@ export default async function AdminTemplatesPage({
         eyebrow="Community moderation"
         title="Travel templates"
         description="Monitor every community route. Unpublishing hides a route from public discovery; creator-owned itineraries and personal copies are never silently rewritten."
+        actions={<Link href="/admin/templates/create" className="inline-flex h-11 items-center rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground">Create template</Link>}
       />
 
       <AdminFilters
@@ -110,7 +112,7 @@ export default async function AdminTemplatesPage({
                   <AdminTd>
                     <div className="flex items-center gap-2.5">
                       <div className="relative size-10 shrink-0 overflow-hidden rounded-md bg-muted">
-                        <Image src={template.coverImageUrl} alt="" fill sizes="40px" className="object-cover" />
+                        {template.coverImageUrl && <Image src={template.coverImageUrl} unoptimized={template.coverImageUrl.startsWith("/api/media/")} alt="" fill sizes="40px" className="object-cover" />}
                       </div>
                       <div className="min-w-0">
                         <p className="max-w-[240px] truncate text-xs font-semibold">{template.title}</p>
@@ -121,7 +123,7 @@ export default async function AdminTemplatesPage({
                     </div>
                   </AdminTd>
                   <AdminTd>
-                    <Link href={`/admin/users/${creator.id}`} className="text-xs font-medium hover:underline">
+                    <Link href={creator.id === OFFICIAL_CREATOR_ID ? `/creators/${creator.id}` : `/admin/users/${creator.id}`} className="text-xs font-medium hover:underline">
                       {creator.name}
                     </Link>
                   </AdminTd>
@@ -133,7 +135,7 @@ export default async function AdminTemplatesPage({
                   <AdminTd><StatusBadge value={template.status} /></AdminTd>
                   <AdminTd className="text-xs text-muted-foreground">{formatDate(template.updatedAt)}</AdminTd>
                   <AdminTd className="text-right">
-                    <AdminTemplateActions id={template.id} title={template.title} slug={template.slug} status={template.status} />
+                    <AdminTemplateActions id={template.id} title={template.title} slug={template.slug} status={template.status} official={creator.id === OFFICIAL_CREATOR_ID} />
                   </AdminTd>
                 </tr>
               ))}

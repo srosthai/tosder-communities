@@ -105,7 +105,7 @@ export default async function AdminDashboardPage() {
             {overview.recentTemplates.map((template) => (
               <div key={template.id} className="flex items-center gap-3 px-4 py-3">
                 <div className="relative size-10 shrink-0 overflow-hidden rounded-lg bg-muted">
-                  <Image src={template.coverImageUrl} alt="" fill sizes="40px" className="object-cover" />
+                  {template.coverImageUrl && <Image src={template.coverImageUrl} unoptimized={template.coverImageUrl.startsWith("/api/media/")} alt="" fill sizes="40px" className="object-cover" />}
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-xs font-semibold">{template.title}</p>

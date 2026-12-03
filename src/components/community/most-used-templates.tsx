@@ -56,6 +56,7 @@ export function MostUsedTemplates({
                 <span className="relative size-[4.5rem] shrink-0 overflow-hidden rounded-2xl bg-mist">
                   <Image
                     src={template.coverImageUrl}
+                    unoptimized={template.coverImageUrl.startsWith("/api/media/")}
                     alt=""
                     fill
                     sizes="72px"

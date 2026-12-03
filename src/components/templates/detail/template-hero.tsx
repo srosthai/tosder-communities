@@ -75,6 +75,7 @@ export function TemplateHero({
             >
               <Image
                 src={slide.src}
+                unoptimized={slide.src.startsWith("/api/media/")}
                 alt={slide.alt}
                 fill
                 priority={slideIndex === 0}

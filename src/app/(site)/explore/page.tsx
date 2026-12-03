@@ -56,7 +56,7 @@ export default async function ExplorePage({
         : tileDesktopSpan === 2
           ? "lg:col-span-2"
           : "lg:col-span-1";
-  const tileMobileClass = tileMobileSpan === 2 ? "col-span-2" : "col-span-1";
+  const tileMobileClass = tileMobileSpan === 2 ? "sm:col-span-2" : "";
 
   return (
     <div>
@@ -81,11 +81,10 @@ export default async function ExplorePage({
                 The atlas · Cambodia
               </p>
               <h1 className="display text-[clamp(3.1rem,6.8vw,6.6rem)] text-foreground">
-                Start with a <span className="text-outline">place.</span>
+                Start with a <span className="text-outline">province.</span>
               </h1>
               <p className="mt-5 max-w-xl text-sm leading-7 text-foreground/70 sm:text-base sm:leading-8">
-                Temples, islands, mountains, markets, and the long way between them.
-                Pick a destination, then find a route that fits.
+                All 25 provinces, with their real outlines. Pick one, then find a route that passes through it.
               </p>
             </div>
 
@@ -95,11 +94,11 @@ export default async function ExplorePage({
                   {String(destinations.length).padStart(2, "0")}
                 </p>
                 <p className="mt-2 text-[0.6rem] font-bold uppercase tracking-[0.16em] text-forest/80">
-                  published places
+                  provinces
                 </p>
               </div>
               <div className="hidden max-w-[11rem] pb-1 sm:block">
-                <p className="font-khmer text-lg text-foreground/70">រីករាយដំណើរ</p>
+                <p className="font-khmer text-lg text-foreground/70">រីករាយក្នុងការធ្វើដំណើរកំសាន្ត</p>
                 <p className="mt-2 text-xs leading-5 text-foreground/70">
                   Pick a place. Find the route. Make it yours.
                 </p>
@@ -138,7 +137,7 @@ export default async function ExplorePage({
         </div>
 
         {destinations.length > 0 ? (
-          <div data-explore-grid className="mt-5 grid auto-rows-[210px] grid-cols-2 gap-4 sm:auto-rows-[240px] lg:auto-rows-[260px] lg:grid-cols-4 lg:gap-5">
+          <div data-explore-grid className="mt-5 grid grid-cols-1 gap-3 sm:auto-rows-[230px] sm:grid-cols-2 sm:gap-4 lg:auto-rows-[260px] lg:grid-cols-4 lg:gap-5">
             {destinations.map((destination, index) => (
               <DestinationCard
                 key={destination.slug}
@@ -147,8 +146,8 @@ export default async function ExplorePage({
                 priority={index === 0}
                 index={index}
                 className={cn(
-                  "h-full aspect-auto",
-                  index === 0 && featureFirst && "col-span-2 row-span-2",
+                  "h-[188px] aspect-auto sm:h-full",
+                  index === 0 && featureFirst && "h-[280px] sm:col-span-2 sm:row-span-2",
                 )}
               />
             ))}
@@ -156,7 +155,7 @@ export default async function ExplorePage({
             <Link
               href="/templates"
               className={cn(
-                "group relative flex h-full flex-col justify-between overflow-hidden rounded-[1.75rem] bg-lavender p-5 text-forest lg:p-6",
+                "group relative flex h-[168px] flex-col justify-between overflow-hidden rounded-2xl bg-lavender p-5 text-forest sm:h-full lg:p-6",
                 tileDesktopSpan >= 2 && "lg:flex-row lg:items-end lg:gap-6",
                 tileMobileClass,
                 tileDesktopClass,

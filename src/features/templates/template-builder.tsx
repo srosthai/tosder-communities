@@ -183,12 +183,14 @@ export function TemplateBuilder({
   provinces,
   destinations,
   creator,
+  official = false,
 }: {
   mode: "create" | "edit";
   initialData?: TemplateEditData | null;
   provinces: string[];
   destinations: DestinationOption[];
   creator: CreatorInfo;
+  official?: boolean;
 }) {
   const router = useRouter();
   const [state, setState] = useState<BuilderState>(() => createInitialState(initialData));
@@ -618,7 +620,7 @@ export function TemplateBuilder({
       );
       if (!leave) return;
     }
-    router.push("/my-trips?tab=my-templates");
+    router.push(official ? "/admin/templates" : "/my-trips?tab=my-templates");
   }
 
   function goBack() {
@@ -632,6 +634,16 @@ export function TemplateBuilder({
 
   async function submit(status: "draft" | "published") {
     if (actionLock.current) return;
+
+    if (status === "draft" && state.estimatedBudget.trim()) {
+      const budgetIssue = validateBasicsStep(state).find((issue) => issue.path === "estimatedBudget");
+      if (budgetIssue) {
+        setIssues([budgetIssue]);
+        toast.error(budgetIssue.message);
+        navigateToIssue(budgetIssue);
+        return;
+      }
+    }
 
     if (status === "published") {
       const found = buildBlockingIssues(state);
@@ -664,6 +676,7 @@ export function TemplateBuilder({
 
     const wasPublished = state.status === "published";
     const payload = {
+      official,
       title: state.title,
       description: state.description,
       province: state.province,
@@ -682,6 +695,10 @@ export function TemplateBuilder({
           location: activity.location,
           destinationId: activity.destinationId || null,
           description: activity.description,
+          timeLabel: activity.timeLabel,
+          mapUrl: activity.mapUrl,
+          coverImageUrl: activity.coverImageUrl,
+          galleryUrls: activity.galleryUrls,
           estimatedCost: Number(activity.estimatedCost ?? 0) || 0,
           sortOrder: activityIndex,
         })),
@@ -751,7 +768,7 @@ export function TemplateBuilder({
         window.history.replaceState(
           window.history.state,
           "",
-          `/templates/${nextRecord.slug}/edit`,
+          official ? `/admin/templates/${nextRecord.slug}/edit` : `/templates/${nextRecord.slug}/edit`,
         );
       }
 
@@ -820,7 +837,7 @@ export function TemplateBuilder({
         // Ignore storage failures.
       }
       toast.success("Template deleted.");
-      router.push("/my-trips?tab=my-templates");
+      router.push(official ? "/admin/templates" : "/my-trips?tab=my-templates");
       router.refresh();
     } catch {
       toast.error("Network error. Try again.");
@@ -889,11 +906,11 @@ export function TemplateBuilder({
       <div className="pb-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
-            href="/my-trips?tab=my-templates"
+            href={official ? "/admin/templates" : "/my-trips?tab=my-templates"}
             className="inline-flex h-11 items-center gap-1.5 rounded-full border border-border bg-card px-4 text-xs font-medium text-foreground transition-colors hover:bg-muted"
           >
             <ArrowLeft aria-hidden className="size-3.5" />
-            Back to My Templates
+            {official ? "Back to templates" : "Back to My Templates"}
           </Link>
           <span className="rounded-full border border-success/25 bg-success/10 px-3 py-1.5 text-[0.65rem] font-semibold text-success">
             Published
@@ -923,7 +940,7 @@ export function TemplateBuilder({
                 className="inline-flex h-11 items-center gap-1.5 rounded-full border border-border bg-card px-4 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 <ArrowLeft aria-hidden className="size-3.5" />
-                My Templates
+                {official ? "Admin templates" : "My Templates"}
               </button>
               {state.status === "published" && initialData?.slug && (
                 <Link
@@ -1151,7 +1168,7 @@ export function TemplateBuilder({
 
       <div
         className={cn(
-          "fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 px-3 pb-[calc(0.7rem+env(safe-area-inset-bottom))] pt-2.5 backdrop-blur-xl lg:bottom-5 lg:left-1/2 lg:right-auto lg:w-[calc(100%-3rem)] lg:max-w-[1280px] lg:-translate-x-1/2 lg:rounded-2xl lg:border lg:px-4 lg:py-3 lg:shadow-float",
+          "fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 px-3 pb-[calc(0.7rem+env(safe-area-inset-bottom))] pt-2.5 backdrop-blur-xl lg:bottom-5 lg:left-1/2 lg:right-auto lg:w-[calc(100%-3rem)] lg:max-w-[1280px] lg:-translate-x-1/2 lg:rounded-[14px] lg:border lg:px-4 lg:py-3 lg:shadow-float",
           keyboardOpen && "max-lg:hidden",
         )}
       >
@@ -1190,7 +1207,7 @@ export function TemplateBuilder({
             type="button"
             variant="outline"
             onClick={goBack}
-            className="h-11 shrink-0 rounded-xl border-border px-3 sm:px-4"
+            className="h-11 shrink-0 rounded-[10px] border-border px-3 sm:px-4"
           >
             {step === 0 ? (
               <ArrowLeft aria-hidden className="size-4" />
@@ -1205,7 +1222,7 @@ export function TemplateBuilder({
             variant="outline"
             onClick={() => void submit("draft")}
             disabled={pending !== null}
-            className="h-11 shrink-0 rounded-xl border-border px-3 sm:px-4"
+            className="h-11 shrink-0 rounded-[10px] border-border px-3 sm:px-4"
           >
             {pending === "draft" ? (
               <Loader2 aria-hidden className="size-4 animate-spin" />
@@ -1221,7 +1238,7 @@ export function TemplateBuilder({
               type="button"
               onClick={continueStep}
               disabled={pending !== null}
-              className="h-11 shrink-0 rounded-xl bg-lime px-3 font-semibold text-forest hover:bg-lime-deep sm:px-4"
+              className="h-11 shrink-0 rounded-[10px] bg-lime px-3 font-semibold text-forest hover:bg-lime-deep sm:px-4"
             >
               Continue
               <ArrowRight aria-hidden className="size-4" />
@@ -1231,7 +1248,7 @@ export function TemplateBuilder({
               type="button"
               onClick={() => void submit("published")}
               disabled={pending !== null}
-              className="h-11 shrink-0 rounded-xl bg-lime px-3 font-semibold text-forest hover:bg-lime-deep sm:px-4"
+              className="h-11 shrink-0 rounded-[10px] bg-lime px-3 font-semibold text-forest hover:bg-lime-deep sm:px-4"
             >
               {pending === "published" ? (
                 <Loader2 aria-hidden className="size-4 animate-spin" />

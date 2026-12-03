@@ -42,7 +42,7 @@ function SidebarCard({
   return (
     <div
       className={cn(
-        "rounded-2xl border border-border bg-card p-4",
+        "rounded-[14px] border border-border bg-card p-4",
         className,
       )}
     >
@@ -86,7 +86,7 @@ export function StudioSidebar({
   blocking: StudioIssue[];
 }) {
   const costs = summarizeCosts(state.days);
-  const comparison = budgetComparison(costs.total, state.estimatedBudget);
+  const comparison = budgetComparison(costs.total, Number(state.estimatedBudget) || 0);
   const coverage = routeCoverage(state.days, destinations);
   const recommendations = buildRecommendations(state, destinations, gallery);
   const ready = blocking.length === 0;
@@ -171,7 +171,7 @@ export function StudioSidebar({
                 Your estimate
               </span>
               <span className="nums text-xs font-semibold text-foreground">
-                {formatCurrency(state.estimatedBudget)}
+                {formatCurrency(Number(state.estimatedBudget) || 0)}
               </span>
             </div>
             <p
@@ -311,6 +311,7 @@ export function StudioSidebar({
                   >
                     <Image
                       src={item.src}
+                      unoptimized={item.src.startsWith("/api/media/")}
                       alt={item.place}
                       fill
                       sizes="90px"
@@ -438,7 +439,7 @@ export function StudioSidebar({
               <div className="flex items-center justify-between gap-2">
                 <span>Your estimate</span>
                 <span className="nums font-semibold text-foreground">
-                  {formatCurrency(state.estimatedBudget)}
+                  {formatCurrency(Number(state.estimatedBudget) || 0)}
                 </span>
               </div>
             </div>

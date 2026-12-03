@@ -41,7 +41,7 @@ export async function SiteFooter({ settings }: { settings: SiteSettings }) {
             <p className="mt-5 max-w-md text-sm leading-6 text-cream/80">
               {settings.description}
             </p>
-            <p className="mt-5 font-khmer text-base text-lime">រីករាយដំណើរ</p>
+            <p className="mt-5 font-khmer text-base text-lime">រីករាយក្នុងការធ្វើដំណើរកំសាន្ត</p>
             <p className="mt-1 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-cream/75">
               {settings.tagline}
             </p>

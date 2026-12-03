@@ -37,7 +37,7 @@ export function DayStrip({
           aria-pressed={value === "all"}
           onClick={() => onChange("all")}
           className={cn(
-            "flex min-w-[7.5rem] max-w-[11rem] shrink-0 snap-start flex-col justify-center rounded-xl border px-3 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+            "flex min-w-[7.5rem] max-w-[11rem] shrink-0 snap-start flex-col justify-center rounded-[10px] border px-3 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
             value === "all"
               ? "border-forest bg-forest text-cream dark:border-lime dark:bg-lime dark:text-forest"
               : "border-border bg-card text-foreground hover:border-foreground/25 hover:bg-muted",
@@ -61,7 +61,7 @@ export function DayStrip({
             aria-pressed={selected}
             onClick={() => onChange(day.id)}
             className={cn(
-              "flex min-w-[7.5rem] max-w-[11rem] shrink-0 snap-start flex-col justify-center rounded-xl border px-3 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+              "flex min-w-[7.5rem] max-w-[11rem] shrink-0 snap-start flex-col justify-center rounded-[10px] border px-3 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
               selected
                 ? "border-forest bg-forest text-cream dark:border-lime dark:bg-lime dark:text-forest"
                 : "border-border bg-card text-foreground hover:border-foreground/25 hover:bg-muted",

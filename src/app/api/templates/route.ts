@@ -5,12 +5,14 @@ import {
   templateActivities,
   templateDays,
   templates,
+  profiles,
 } from "@/db/schema";
 import { requireProfileForApi } from "@/lib/auth";
 import { getSiteSettings } from "@/lib/settings";
 import { slugify } from "@/lib/utils";
 import { TEMPLATE_DRAFT_TITLE, templateDraftInputSchema, normalizeTemplateDraft } from "@/lib/template-draft";
 import { templateInputSchema, type TemplateInput } from "@/lib/validations";
+import { OFFICIAL_CREATOR_ID } from "@/lib/official-creator";
 
 export async function POST(request: Request) {
   const profile = await requireProfileForApi();
@@ -29,6 +31,10 @@ export async function POST(request: Request) {
     typeof body === "object" &&
     body !== null &&
     (body as { status?: unknown }).status === "draft";
+  const official = typeof body === "object" && body !== null && (body as { official?: unknown }).official === true;
+  if (official && profile.role !== "super_admin") {
+    return NextResponse.json({ error: "SuperAdmin access required." }, { status: 403 });
+  }
 
   let input: ReturnType<typeof normalizeTemplateDraft> | TemplateInput;
   if (isDraft) {
@@ -81,10 +87,13 @@ export async function POST(request: Request) {
 
   try {
     const result = await db.transaction(async (tx) => {
+      if (official) {
+        await tx.insert(profiles).values({ id: OFFICIAL_CREATOR_ID, displayName: "TosDer Account", bio: "Official routes from the TosDer team." }).onConflictDoNothing();
+      }
       const [template] = await tx
         .insert(templates)
         .values({
-          creatorId: profile.id,
+          creatorId: official ? OFFICIAL_CREATOR_ID : profile.id,
           title: input.title,
           slug,
           description: input.description,
@@ -109,7 +118,7 @@ export async function POST(request: Request) {
           })
           .returning({ id: templateDays.id });
 
-        await tx.insert(templateActivities).values(
+        if (day.activities.length) await tx.insert(templateActivities).values(
           day.activities.map((activity, activityIndex) => ({
             templateDayId: dayRow.id,
             title: activity.title,
@@ -119,6 +128,10 @@ export async function POST(request: Request) {
             location: activity.location,
             destinationId: activity.destinationId ?? null,
             description: activity.description,
+            timeLabel: activity.timeLabel,
+            mapUrl: activity.mapUrl,
+            coverImageUrl: activity.coverImageUrl,
+            galleryUrls: activity.galleryUrls,
             estimatedCost: activity.estimatedCost.toFixed(2),
             sortOrder: activityIndex,
           })),

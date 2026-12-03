@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn, initials } from "@/lib/utils";
 
-export function UserMenu({ admin = false }: { admin?: boolean }) {
+export function UserMenu({ admin = false, savedCount, tripCount }: { admin?: boolean; savedCount?: number; tripCount?: number }) {
   const { user } = useUser();
   const { signOut } = useClerk();
   const name = user?.fullName || user?.firstName || "TosDer traveler";
@@ -61,6 +61,7 @@ export function UserMenu({ admin = false }: { admin?: boolean }) {
         <DropdownMenuItem className="gap-2.5" render={<Link href="/my-trips" />}>
           <MapPinned className="size-4" />
           My trips
+          {tripCount !== undefined && <span className="ml-auto rounded-md bg-muted px-2 py-0.5 text-xs font-semibold tabular-nums text-foreground" aria-label={`${tripCount} trips`}>{tripCount}</span>}
         </DropdownMenuItem>
         <DropdownMenuItem
           className="gap-2.5"
@@ -68,6 +69,7 @@ export function UserMenu({ admin = false }: { admin?: boolean }) {
         >
           <Bookmark className="size-4" />
           Saved templates
+          {savedCount !== undefined && <span className="ml-auto rounded-md bg-muted px-2 py-0.5 text-xs font-semibold tabular-nums text-foreground" aria-label={`${savedCount} saved templates`}>{savedCount}</span>}
         </DropdownMenuItem>
         <DropdownMenuItem
           className="gap-2.5"

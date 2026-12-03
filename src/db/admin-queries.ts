@@ -243,6 +243,10 @@ export async function getAdminDestinations({
         ilike(destinations.name, term),
         ilike(destinations.province, term),
         ilike(destinations.category, term),
+        ilike(destinations.capital, term),
+        ilike(destinations.nameKm, term),
+        ilike(destinations.region, term),
+        ilike(destinations.code, term),
       )!,
     );
   }
@@ -262,9 +266,9 @@ export async function getAdminDestinations({
       .select()
       .from(destinations)
       .where(where)
-      .orderBy(desc(destinations.updatedAt))
-      .limit(PAGE_SIZE)
-      .offset((safePage - 1) * PAGE_SIZE),
+      .orderBy(asc(destinations.name))
+      .limit(25)
+      .offset((safePage - 1) * 25),
     db
       .select({ province: templates.province, value: sql<number>`count(*)::int` })
       .from(templates)
@@ -283,9 +287,9 @@ export async function getAdminDestinations({
     })),
     pagination: {
       page: safePage,
-      pageSize: PAGE_SIZE,
+      pageSize: 25,
       total,
-      pageCount: Math.max(1, Math.ceil(total / PAGE_SIZE)),
+      pageCount: Math.max(1, Math.ceil(total / 25)),
     } satisfies AdminPagination,
   };
 }

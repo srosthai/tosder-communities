@@ -1,5 +1,5 @@
 import type { TemplateDetailData } from "@/db/queries";
-import { isGeoPoint } from "@/lib/geo";
+import { coordinatesFromMapUrl, isGeoPoint } from "@/lib/geo";
 import type { ActivityStatus, ActivityType } from "@/lib/types";
 
 export type DetailTab = "itinerary" | "map" | "gallery";
@@ -24,6 +24,9 @@ export type DetailStop = {
   activityType: ActivityType;
   startTime: string;
   endTime: string;
+  timeLabel: string;
+  mapUrl: string;
+  galleryUrls: string[];
   location: string;
   description: string;
   estimatedCost: number;
@@ -44,9 +47,10 @@ export function buildStops(
 ): DetailStop[] {
   return days.flatMap((day) =>
     day.activities.map((activity, index) => {
-      const point = {
-        latitude: activity.destinationLatitude,
-        longitude: activity.destinationLongitude,
+      const explicitPoint = coordinatesFromMapUrl(activity.mapUrl);
+      const point = explicitPoint ?? {
+        latitude: activity.destinationCode ? null : activity.destinationLatitude,
+        longitude: activity.destinationCode ? null : activity.destinationLongitude,
       } satisfies { latitude: number | null; longitude: number | null };
       const mapped = isGeoPoint(point);
 
@@ -59,13 +63,16 @@ export function buildStops(
         activityType: activity.activityType,
         startTime: activity.startTime,
         endTime: activity.endTime,
+        timeLabel: activity.timeLabel,
+        mapUrl: activity.mapUrl,
+        galleryUrls: activity.galleryUrls,
         location: activity.location,
         description: activity.description,
         estimatedCost: activity.estimatedCost,
         destinationId: activity.destinationId,
         destinationName: activity.destinationName,
         destinationSlug: activity.destinationSlug,
-        coverImageUrl: activity.destinationCoverImageUrl,
+        coverImageUrl: activity.coverImageUrl || activity.galleryUrls[0] || activity.destinationCoverImageUrl,
         latitude: mapped ? point.latitude : null,
         longitude: mapped ? point.longitude : null,
         mapped,
@@ -125,6 +132,12 @@ export function buildGallery(
   });
 
   for (const stop of stops) {
+    if (stop.coverImageUrl) {
+      add({ id: `${stop.id}-cover`, src: stop.coverImageUrl, alt: `${stop.title} cover photo`, place: stop.location || template.province, caption: stop.title });
+    }
+    for (const [index, src] of stop.galleryUrls.entries()) {
+      add({ id: `${stop.id}-${index}`, src, alt: `${stop.title} photo ${index + 1}`, place: stop.location || template.province, caption: stop.title });
+    }
     if (!stop.coverImageUrl || !stop.destinationName) continue;
     add({
       id: stop.id,

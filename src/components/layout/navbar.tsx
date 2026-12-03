@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowUpRight, Bookmark, Menu, Plus } from "lucide-react";
 import { UserMenu } from "@/components/layout/user-menu";
 import { Wordmark } from "@/components/brand/tosder-mark";
@@ -48,9 +48,43 @@ function NavLink({ href, label, match }: { href: string; label: string; match: s
   );
 }
 
-export function SiteNavbar({ signedIn }: { signedIn: boolean }) {
+export function SiteNavbar({ signedIn, initialSavedCount = 0, initialTripCount = 0 }: { signedIn: boolean; initialSavedCount?: number; initialTripCount?: number }) {
   const [open, setOpen] = useState(false);
+  const [savedCount, setSavedCount] = useState(initialSavedCount);
+  const [tripCount, setTripCount] = useState(initialTripCount);
   const pathname = usePathname();
+
+  useEffect(() => {
+    if (!signedIn) return;
+    let currentRequest = 0;
+    let active = true;
+    const refreshCount = async () => {
+      const request = ++currentRequest;
+      try {
+        const response = await fetch("/api/saved-template-count", { cache: "no-store" });
+        if (!response.ok) return;
+        const data = await response.json() as { count?: unknown; tripCount?: unknown };
+        if (active && request === currentRequest) {
+          if (typeof data.count === "number") setSavedCount(data.count);
+          if (typeof data.tripCount === "number") setTripCount(data.tripCount);
+        }
+      } catch {
+        // Keep the last known count if the network is unavailable.
+      }
+    };
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") void refreshCount();
+    };
+    window.addEventListener("tosder:saved-templates-changed", refreshCount);
+    window.addEventListener("tosder:trips-changed", refreshCount);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+    return () => {
+      active = false;
+      window.removeEventListener("tosder:saved-templates-changed", refreshCount);
+      window.removeEventListener("tosder:trips-changed", refreshCount);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+    };
+  }, [signedIn]);
 
   return (
     <header className="sticky top-0 z-40 px-3 pt-3 sm:px-5 sm:pt-4">
@@ -80,11 +114,12 @@ export function SiteNavbar({ signedIn }: { signedIn: boolean }) {
             <>
               <Link
                 href="/my-trips?tab=saved"
-                aria-label="Saved templates"
-                title="Saved templates"
-                className="flex size-10 items-center justify-center rounded-full text-foreground/70 transition-colors hover:bg-muted hover:text-foreground"
+                aria-label={`Saved templates: ${savedCount}`}
+                title={`${savedCount} saved ${savedCount === 1 ? "template" : "templates"}`}
+                className="relative flex size-10 items-center justify-center rounded-full text-foreground/70 transition-colors hover:bg-muted hover:text-foreground"
               >
                 <Bookmark className="size-[18px]" />
+                {savedCount > 0 && <span aria-hidden className="absolute right-0 top-0 flex min-h-[18px] min-w-[18px] items-center justify-center rounded-full bg-forest px-1 text-[10px] font-bold leading-none text-lime">{savedCount > 99 ? "99+" : savedCount}</span>}
               </Link>
               <Link
                 href="/templates/create"
@@ -93,7 +128,7 @@ export function SiteNavbar({ signedIn }: { signedIn: boolean }) {
                 <Plus className="size-4" />
                 Create
               </Link>
-              <UserMenu />
+              <UserMenu savedCount={savedCount} tripCount={tripCount} />
             </>
           ) : (
             <>
@@ -185,7 +220,10 @@ export function SiteNavbar({ signedIn }: { signedIn: boolean }) {
                       className="flex h-14 items-center justify-between rounded-2xl px-4 font-heading text-lg font-semibold uppercase tracking-[-0.03em] text-foreground transition-colors hover:bg-muted"
                     >
                       Saved
-                      <Bookmark className="size-4 text-foreground/70" />
+                      <span className="flex items-center gap-2 text-sm" aria-label={`${savedCount} saved templates`}>
+                        {savedCount > 0 && <span className="rounded-full bg-forest px-2 py-1 text-xs font-semibold text-lime">{savedCount > 99 ? "99+" : savedCount}</span>}
+                        <Bookmark className="size-4 text-foreground/70" />
+                      </span>
                     </Link>
                     <Link
                       href="/dashboard"
@@ -215,7 +253,7 @@ export function SiteNavbar({ signedIn }: { signedIn: boolean }) {
                     </Link>
                     <div className="flex items-center justify-between gap-3 rounded-2xl bg-muted px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <UserMenu />
+                        <UserMenu savedCount={savedCount} tripCount={tripCount} />
                         <span className="text-sm text-muted-foreground">Your account</span>
                       </div>
                     </div>
@@ -245,7 +283,7 @@ export function SiteNavbar({ signedIn }: { signedIn: boolean }) {
               </div>
 
               <div className="mt-auto pt-8">
-                <p className="font-khmer text-sm text-foreground/70">រីករាយដំណើរ</p>
+                <p className="font-khmer text-sm text-foreground/70">រីករាយក្នុងការធ្វើដំណើរកំសាន្ត</p>
                 <p className="mt-1 text-xs leading-5 text-muted-foreground">
                   Real places. Real people. Endless adventures.
                 </p>

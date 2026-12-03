@@ -3,10 +3,8 @@
 import {
   Building2,
   Check,
-  ChevronDown,
   Compass,
   Landmark,
-  Map,
   Mountain,
   Sparkles,
   Trees,
@@ -25,7 +23,6 @@ import {
 import { cn } from "@/lib/utils";
 import { CoverPicker } from "./cover-picker";
 import {
-  derivedProvinces,
   type BuilderState,
   type DestinationOption,
   type StudioIssue,
@@ -59,9 +56,6 @@ export function StepBasics({
 }) {
   const errorFor = (path: string) =>
     issues.find((issue) => issue.path === path)?.message;
-  const extraProvinces = derivedProvinces(state, destinations).filter(
-    (province) => province !== state.province,
-  );
 
   return (
     <div className="space-y-5">
@@ -78,7 +72,7 @@ export function StepBasics({
         </p>
       </header>
 
-      <section className="rounded-2xl border border-border bg-card p-4 sm:p-6">
+      <section className="rounded-[14px] border border-border bg-card p-4 sm:p-6">
         <div className="space-y-5">
           <div>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -94,7 +88,7 @@ export function StepBasics({
               value={state.title}
               onChange={(event) => update({ title: event.target.value })}
               placeholder="e.g. A slow weekend in Kampot"
-              className="mt-2 h-12 rounded-xl border-input text-base font-medium"
+              className="mt-2 h-12 rounded-[14px] border-input text-base font-medium"
               aria-invalid={Boolean(errorFor("title"))}
               aria-describedby={errorFor("title") ? "studio-title-error" : undefined}
               autoComplete="off"
@@ -125,7 +119,7 @@ export function StepBasics({
               value={state.description}
               onChange={(event) => update({ description: event.target.value })}
               placeholder="Mention the pace, the moments you would repeat, and who this route suits."
-              className="mt-2 min-h-32 rounded-xl border-input text-sm leading-6"
+              className="mt-2 min-h-32 rounded-[14px] border-input text-sm leading-6"
               aria-invalid={Boolean(errorFor("description"))}
               aria-describedby={
                 errorFor("description") ? "studio-description-error" : "studio-description-help"
@@ -168,7 +162,7 @@ export function StepBasics({
                   emptyText="No province matches."
                   ariaLabel="Province"
                   className={cn(
-                    "h-11 rounded-xl",
+                    "h-11 rounded-[14px]",
                     errorFor("province") &&
                       "border-destructive ring-3 ring-destructive/15",
                   )}
@@ -199,7 +193,7 @@ export function StepBasics({
                     <label
                       key={category}
                       className={cn(
-                        "flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-xs font-medium transition-colors has-[:focus-visible]:border-ring has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/30",
+                        "flex min-h-11 cursor-pointer items-center gap-2 rounded-[14px] border px-3 py-2 text-xs font-medium transition-colors has-[:focus-visible]:border-ring has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/30",
                         selected
                           ? "border-lime bg-accent text-accent-foreground"
                           : "border-border bg-background text-foreground hover:bg-muted",
@@ -233,22 +227,41 @@ export function StepBasics({
               )}
             </div>
 
-            <div className="rounded-xl bg-muted/50 p-3 text-[0.68rem] leading-5 text-muted-foreground sm:row-span-1">
-              <p className="flex items-center gap-1.5 font-medium text-foreground">
-                <Map aria-hidden className="size-3.5 text-travel-deep" />
-                One primary province
-              </p>
-              <p className="mt-1">
-                The template stores one province. If your stops cross borders,
-                the review step lists the extra provinces derived from those
-                destinations.
+            <div>
+              <Label htmlFor="studio-budget" className="text-sm">
+                Estimated budget (USD per person)
+              </Label>
+              <div className="relative mt-2">
+                <span aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
+                  $
+                </span>
+                <Input
+                  id="studio-budget"
+                  type="text"
+                  inputMode="decimal"
+                  placeholder="e.g. 55"
+                  maxLength={16}
+                  value={state.estimatedBudget}
+                  onChange={(event) =>
+                    update({ estimatedBudget: event.target.value })
+                  }
+                  className="h-11 rounded-[14px] border-input pl-7"
+                  aria-invalid={Boolean(errorFor("estimatedBudget"))}
+                  aria-describedby="studio-budget-help"
+                />
+              </div>
+              <p id="studio-budget-help" className={cn(
+                "mt-1.5 text-[0.68rem] leading-5",
+                errorFor("estimatedBudget") ? "text-destructive" : "text-muted-foreground",
+              )}>
+                {errorFor("estimatedBudget") ?? "Your estimate per person. Activity costs are calculated separately."}
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="rounded-2xl border border-border bg-card p-4 sm:p-6">
+      <section className="rounded-[14px] border border-border bg-card p-4 sm:p-6">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
           <div>
             <h3 className="font-heading text-lg font-semibold tracking-[-0.02em] text-foreground">
@@ -272,88 +285,6 @@ export function StepBasics({
         />
       </section>
 
-      <details className="group rounded-2xl border border-border bg-card">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 text-sm font-semibold text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/30 sm:p-5 [&::-webkit-details-marker]:hidden">
-          <span className="flex items-center gap-2">
-            <Sparkles aria-hidden className="size-4 text-travel-deep" />
-            More details
-            <span className="text-[0.65rem] font-normal text-muted-foreground">
-              Optional
-            </span>
-          </span>
-          <ChevronDown
-            aria-hidden
-            className="size-4 text-muted-foreground transition-transform group-open:rotate-180"
-          />
-        </summary>
-        <div className="space-y-5 border-t border-border p-4 sm:p-5">
-          <div className="grid gap-5 sm:grid-cols-2">
-            <div>
-              <Label htmlFor="studio-budget" className="text-sm">
-                Your budget estimate
-              </Label>
-              <div className="relative mt-2">
-                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
-                  $
-                </span>
-                <Input
-                  id="studio-budget"
-                  type="number"
-                  min={0}
-                  max={100000}
-                  step={1}
-                  value={state.estimatedBudget}
-                  onChange={(event) =>
-                    update({ estimatedBudget: Number(event.target.value) || 0 })
-                  }
-                  className="h-11 rounded-xl border-input pl-7"
-                  aria-describedby="studio-budget-help"
-                />
-              </div>
-              <p id="studio-budget-help" className="mt-1.5 text-[0.68rem] leading-5 text-muted-foreground">
-                USD per person. This is your creator estimate; the stop budget is
-                calculated separately from the costs you enter.
-              </p>
-            </div>
-
-            <div>
-              <p className="text-sm font-medium text-foreground">
-                Additional provinces
-              </p>
-              <p className="mt-1 text-[0.68rem] leading-5 text-muted-foreground">
-                Derived from destination-linked stops. There is no separate
-                multi-province field.
-              </p>
-              {extraProvinces.length > 0 ? (
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {extraProvinces.map((province) => (
-                    <span
-                      key={province}
-                      className="rounded-full border border-border bg-muted px-2.5 py-1 text-[0.68rem] text-foreground"
-                    >
-                      {province}
-                    </span>
-                  ))}
-                </div>
-              ) : (
-                <p className="mt-2 rounded-lg bg-muted/60 px-3 py-2 text-[0.68rem] text-muted-foreground">
-                  Link a destination in Build your route to see another province
-                  appear here.
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-dashed border-border bg-muted/30 px-3.5 py-3 text-[0.68rem] leading-5 text-muted-foreground">
-            <p className="font-medium text-foreground">Not stored yet</p>
-            <p className="mt-1">
-              Travel pace, best season, tips, and suitable travelers aren&apos;t
-              columns in the template model. This studio doesn&apos;t collect
-              them rather than inventing data that would be lost on save.
-            </p>
-          </div>
-        </div>
-      </details>
     </div>
   );
 }

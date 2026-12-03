@@ -143,6 +143,7 @@ export function GalleryPanel({
                 >
                   <Image
                     src={item.src}
+                    unoptimized={item.src.startsWith("/api/media/")}
                     alt={item.alt}
                     fill
                     sizes={
@@ -228,6 +229,7 @@ export function GalleryPanel({
               >
                 <Image
                   src={active.src}
+                  unoptimized={active.src.startsWith("/api/media/")}
                   alt={active.alt}
                   fill
                   sizes="100vw"

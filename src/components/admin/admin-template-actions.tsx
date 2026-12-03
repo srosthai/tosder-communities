@@ -28,11 +28,13 @@ export function AdminTemplateActions({
   title,
   slug,
   status,
+  official = false,
 }: {
   id: string;
   title: string;
   slug: string;
   status: "published" | "draft";
+  official?: boolean;
 }) {
   const router = useRouter();
   const [moderateOpen, setModerateOpen] = useState(false);
@@ -72,6 +74,7 @@ export function AdminTemplateActions({
           }
         />
         <DropdownMenuContent align="end" className="min-w-48 p-1">
+          {official && <DropdownMenuItem className="gap-2 px-2 py-2 text-xs" render={<Link href={`/admin/templates/${slug}/edit`} />}>Edit official template</DropdownMenuItem>}
           {status === "published" && (
             <DropdownMenuItem className="gap-2 px-2 py-2 text-xs" render={<Link href={`/templates/${slug}`} target="_blank" />}>
               <ExternalLink className="size-3.5" />

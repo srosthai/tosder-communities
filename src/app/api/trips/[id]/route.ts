@@ -70,6 +70,10 @@ export async function PATCH(
           status: activity.status ?? existing?.status ?? "planned",
           sourceActivityId:
             activity.sourceActivityId ?? existing?.sourceActivityId ?? null,
+          mapUrl: activity.mapUrl,
+          coverImageUrl: activity.coverImageUrl,
+          galleryUrls: activity.galleryUrls,
+          timeLabel: activity.timeLabel,
         };
       }),
     })),

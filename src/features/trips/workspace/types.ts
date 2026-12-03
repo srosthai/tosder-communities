@@ -5,7 +5,7 @@ import type {
   TravelCategory,
 } from "@/lib/types";
 import { normalizeActivityStatus } from "@/lib/types";
-import { isGeoPoint } from "@/lib/geo";
+import { coordinatesFromMapUrl, isGeoPoint } from "@/lib/geo";
 import { formatCurrency } from "@/lib/utils";
 
 export const WORKSPACE_TABS = ["itinerary", "map", "budget", "notes"] as const;
@@ -39,6 +39,7 @@ export type WorkspaceDestination = {
   coverImageUrl: string;
   latitude: number | null;
   longitude: number | null;
+  code: string | null;
 };
 
 export type WorkspaceTrip = {
@@ -62,6 +63,10 @@ export type ActivityState = {
   estimatedCost: number;
   status: ActivityStatus;
   sourceActivityId: string | null;
+  mapUrl: string;
+  coverImageUrl: string;
+  galleryUrls: string[];
+  timeLabel: string;
   /** True when the original snapshot stored no usable cost. */
   costUnknown?: boolean;
 };
@@ -148,6 +153,10 @@ export function buildInitialDays(snapshot: ItinerarySnapshot): DayState[] {
         estimatedCost: costUnknown ? 0 : Number(rawCost),
         status: normalizeActivityStatus(activity.status),
         sourceActivityId: activity.sourceActivityId ?? null,
+        mapUrl: activity.mapUrl ?? "",
+        coverImageUrl: activity.coverImageUrl ?? "",
+        galleryUrls: activity.galleryUrls ?? [],
+        timeLabel: activity.timeLabel ?? "",
         costUnknown,
       };
     }),
@@ -167,6 +176,10 @@ export function blankActivity(): ActivityState {
     estimatedCost: 0,
     status: "planned",
     sourceActivityId: null,
+    mapUrl: "",
+    coverImageUrl: "",
+    galleryUrls: [],
+    timeLabel: "",
   };
 }
 
@@ -221,6 +234,10 @@ export function serializeWorkspace({
         costUnknown: Boolean(activity.costUnknown),
         status: activity.status,
         sourceActivityId: activity.sourceActivityId,
+        mapUrl: activity.mapUrl,
+        coverImageUrl: activity.coverImageUrl,
+        galleryUrls: activity.galleryUrls,
+        timeLabel: activity.timeLabel,
       })),
     })),
   });
@@ -253,9 +270,9 @@ export function buildStops(
   return days.flatMap((day, dayIndex) =>
     day.activities.map((activity, activityIndex) => {
       const destination = resolveDestination(activity, destinations);
-      const point = {
-        latitude: destination?.latitude ?? null,
-        longitude: destination?.longitude ?? null,
+      const point = coordinatesFromMapUrl(activity.mapUrl) ?? {
+        latitude: destination?.code ? null : destination?.latitude ?? null,
+        longitude: destination?.code ? null : destination?.longitude ?? null,
       };
       const mapped = isGeoPoint(point);
       globalNumber += 1;
@@ -279,7 +296,7 @@ export function buildStops(
         destinationName: destination?.name ?? null,
         destinationProvince: destination?.province ?? null,
         destinationCategory: destination?.category ?? null,
-        coverImageUrl: destination?.coverImageUrl ?? null,
+        coverImageUrl: activity.coverImageUrl || activity.galleryUrls[0] || (destination?.code ? null : destination?.coverImageUrl) || null,
         latitude: mapped ? point.latitude : null,
         longitude: mapped ? point.longitude : null,
         mapped,

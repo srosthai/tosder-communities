@@ -74,7 +74,7 @@ export function ActivityCard({
       onClick={onSelect}
       data-selected={selected ? "true" : "false"}
       className={cn(
-        "group relative cursor-pointer overflow-hidden rounded-2xl border bg-card p-3 transition-[border-color,box-shadow,background-color] duration-150 sm:p-3.5",
+        "group relative cursor-pointer overflow-hidden rounded-[14px] border bg-card p-3 transition-[border-color,box-shadow,background-color] duration-150 sm:p-3.5",
         "border-border hover:border-foreground/20",
         selected &&
           "border-travel/45 bg-accent/20 ring-2 ring-travel/35 ring-offset-2 ring-offset-background dark:border-lime/50 dark:bg-accent/30 dark:ring-lime/25",
@@ -91,7 +91,7 @@ export function ActivityCard({
             onSelect();
           }}
           aria-label={`Show stop ${String(number).padStart(2, "0")}, ${activity.title}, on the map`}
-          className="relative shrink-0 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="relative shrink-0 rounded-[10px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           <StopThumbnail
             coverImageUrl={coverImageUrl}

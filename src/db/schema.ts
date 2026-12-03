@@ -95,6 +95,14 @@ export const destinations = pgTable(
     entranceFee: numeric("entrance_fee", { precision: 10, scale: 2 }),
     openingHours: text("opening_hours"),
     travelTips: text("travel_tips"),
+    code: text("code").unique(),
+    nameKm: text("name_km"),
+    capital: text("capital"),
+    region: text("region"),
+    areaKm2: integer("area_km2"),
+    population: integer("population"),
+    populationYear: integer("population_year"),
+    borders: jsonb("borders").$type<string[]>(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -187,6 +195,10 @@ export const templateActivities = pgTable(
       onDelete: "set null",
     }),
     description: text("description").notNull(),
+    timeLabel: text("time_label").notNull().default(""),
+    mapUrl: text("map_url").notNull().default(""),
+    coverImageUrl: text("cover_image_url").notNull().default(""),
+    galleryUrls: jsonb("gallery_urls").$type<string[]>().notNull().default([]),
     estimatedCost: numeric("estimated_cost", { precision: 10, scale: 2 })
       .notNull()
       .default("0"),

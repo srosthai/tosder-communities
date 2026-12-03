@@ -15,7 +15,7 @@ export function StopThumbnail({
   return (
     <div
       className={cn(
-        "relative shrink-0 overflow-hidden rounded-xl border border-border bg-muted",
+        "relative shrink-0 overflow-hidden rounded-[10px] border border-border bg-muted",
         className,
       )}
     >

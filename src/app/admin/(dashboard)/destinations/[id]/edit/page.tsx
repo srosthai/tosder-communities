@@ -31,7 +31,9 @@ export default async function EditDestinationPage({
         </p>
         <h1 className="mt-1 text-2xl font-bold tracking-[-0.035em]">Edit {destination.name}</h1>
         <p className="mt-1.5 text-sm text-muted-foreground">
-          Changes to a published destination are reflected on the public atlas.
+          {destination.code
+            ? "Province name, boundary, capital, and census figures stay fixed. You can still edit the public copy and publication status."
+            : "Changes to a published destination are reflected on the public atlas."}
         </p>
       </div>
       <DestinationForm
@@ -53,6 +55,14 @@ export default async function EditDestinationPage({
           entranceFee: destination.entranceFee,
           openingHours: destination.openingHours,
           travelTips: destination.travelTips,
+          code: destination.code,
+          nameKm: destination.nameKm,
+          capital: destination.capital,
+          region: destination.region,
+          areaKm2: destination.areaKm2,
+          population: destination.population,
+          populationYear: destination.populationYear,
+          borders: destination.borders,
         }}
       />
     </div>

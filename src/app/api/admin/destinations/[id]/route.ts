@@ -70,17 +70,17 @@ export async function PATCH(
     const [updated] = await db
       .update(destinations)
       .set({
-        name: input.name,
-        slug,
-        province: input.province,
+        name: existing.code ? existing.name : input.name,
+        slug: existing.code ? existing.slug : slug,
+        province: existing.code ? existing.province : input.province,
         category: input.category,
         description: input.description,
         coverImageUrl: input.coverImageUrl,
         status: input.status,
         isFeatured: input.isFeatured,
-        address: input.address || null,
-        latitude: input.latitude || null,
-        longitude: input.longitude || null,
+        address: existing.code ? existing.address : input.address || null,
+        latitude: existing.code ? existing.latitude : input.latitude || null,
+        longitude: existing.code ? existing.longitude : input.longitude || null,
         entranceFee:
           input.entranceFee === undefined ? null : input.entranceFee.toFixed(2),
         openingHours: input.openingHours || null,

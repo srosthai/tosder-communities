@@ -89,10 +89,15 @@ export type TemplateDetailData = TemplateCardData & {
       destinationId: string | null;
       destinationName: string | null;
       destinationSlug: string | null;
+      destinationCode: string | null;
       destinationLatitude: number | null;
       destinationLongitude: number | null;
       destinationCoverImageUrl: string | null;
       description: string;
+      timeLabel: string;
+      mapUrl: string;
+      coverImageUrl: string;
+      galleryUrls: string[];
       estimatedCost: number;
       sortOrder: number;
     }>;
@@ -300,10 +305,15 @@ export async function getTemplateBySlug(
           destinationId: templateActivities.destinationId,
           destinationName: destinations.name,
           destinationSlug: destinations.slug,
+          destinationCode: destinations.code,
           destinationLatitude: destinations.latitude,
           destinationLongitude: destinations.longitude,
           destinationCoverImageUrl: destinations.coverImageUrl,
           description: templateActivities.description,
+          timeLabel: templateActivities.timeLabel,
+          mapUrl: templateActivities.mapUrl,
+          coverImageUrl: templateActivities.coverImageUrl,
+          galleryUrls: templateActivities.galleryUrls,
           estimatedCost: templateActivities.estimatedCost,
           sortOrder: templateActivities.sortOrder,
         })
@@ -365,6 +375,10 @@ export type TemplateEditData = {
       location: string;
       destinationId: string | null;
       description: string;
+      timeLabel: string;
+      mapUrl: string;
+      coverImageUrl: string;
+      galleryUrls: string[];
       estimatedCost: number;
       sortOrder: number;
     }>;
@@ -422,6 +436,10 @@ export async function getTemplateForEdit(
           location: activity.location,
           destinationId: activity.destinationId,
           description: activity.description,
+          timeLabel: activity.timeLabel,
+          mapUrl: activity.mapUrl,
+          coverImageUrl: activity.coverImageUrl,
+          galleryUrls: activity.galleryUrls,
           estimatedCost: Number(activity.estimatedCost),
           sortOrder: activity.sortOrder,
         })),
@@ -442,6 +460,9 @@ export async function getDestinations(filters: {
         ilike(destinations.name, term),
         ilike(destinations.province, term),
         ilike(destinations.description, term),
+        ilike(destinations.capital, term),
+        ilike(destinations.nameKm, term),
+        ilike(destinations.region, term),
       )!,
     );
   }
@@ -741,6 +762,7 @@ export type TripWorkspaceDestination = {
   coverImageUrl: string;
   latitude: number | null;
   longitude: number | null;
+  code: string | null;
 };
 
 export type TripWorkspaceData = {
@@ -791,6 +813,7 @@ export async function getTripWorkspace(
         province: destinations.province,
         category: destinations.category,
         coverImageUrl: destinations.coverImageUrl,
+        code: destinations.code,
         latitude: destinations.latitude,
         longitude: destinations.longitude,
       })
@@ -1049,6 +1072,10 @@ export async function getPublishedTemplateForCopy(id: string) {
           startTime: activity.startTime,
           endTime: activity.endTime,
           location: activity.location,
+          mapUrl: activity.mapUrl,
+          coverImageUrl: activity.coverImageUrl,
+          galleryUrls: activity.galleryUrls,
+          timeLabel: activity.timeLabel,
           destinationId: activity.destinationId,
           destinationName: activity.destinationId
             ? destinationNames.get(activity.destinationId) ?? null

@@ -2,24 +2,21 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  ArrowRight,
   Bookmark,
-  CalendarDays,
-  Compass,
   FileText,
   MapPinned,
   Plus,
-  Route,
 } from "lucide-react";
 import { TemplateCard } from "@/components/shared/cards";
 import { EmptyState } from "@/components/shared/ui";
+import { TripCard } from "@/features/trips/trip-card";
 import { requireProfile } from "@/lib/auth";
 import {
   getCreatorTemplates,
   getSavedTemplates,
   getTrips,
 } from "@/db/queries";
-import { formatDate, formatCurrency, pluralize } from "@/lib/utils";
+import { formatCurrency } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "My Trips",
@@ -114,42 +111,18 @@ export default async function MyTripsPage({
           (trips.length > 0 ? (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {trips.map((trip) => (
-                <Link
+                <TripCard
                   key={trip.id}
-                  href={`/my-trips/${trip.id}`}
-                  className="group flex flex-col rounded-xl border border-line bg-card p-5 transition-shadow hover:shadow-card"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <span className="flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground">
-                      <Route className="size-4" />
-                    </span>
-                    <span className="text-xs text-slate">
-                      {formatDate(trip.updatedAt)}
-                    </span>
-                  </div>
-                  <h2 className="mt-4 line-clamp-2 text-base font-semibold leading-5 text-navy group-hover:text-travel-deep">
-                    {trip.title}
-                  </h2>
-                  <p className="mt-2 flex items-center gap-1.5 text-xs text-slate">
-                    <CalendarDays className="size-3.5 text-travel-deep" />
-                    {trip.startDate ? formatDate(trip.startDate) : "No start date yet"}
-                  </p>
-                  <p className="mt-1 flex items-center gap-1.5 text-xs text-slate">
-                    <Compass className="size-3.5 text-travel-deep" />
-                    {pluralize(trip.dayCount, "day")}
-                  </p>
-                  {trip.sourceTitle && (
-                    <p className="mt-4 border-t border-line pt-3 text-[0.7rem] leading-5 text-slate">
-                      Copied from{" "}
-                      <span className="font-medium text-ink">{trip.sourceTitle}</span>
-                      {trip.sourceCreatorName ? ` by ${trip.sourceCreatorName}` : ""}
-                    </p>
-                  )}
-                  <span className="mt-auto flex items-center gap-1 pt-4 text-xs font-semibold text-travel-deep">
-                    Open trip
-                    <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
-                  </span>
-                </Link>
+                  trip={{
+                    id: trip.id,
+                    title: trip.title,
+                    updatedAt: trip.updatedAt,
+                    startDate: trip.startDate,
+                    dayCount: trip.dayCount,
+                    sourceTitle: trip.sourceTitle,
+                    sourceCreatorName: trip.sourceCreatorName,
+                  }}
+                />
               ))}
             </div>
           ) : (
@@ -200,6 +173,7 @@ export default async function MyTripsPage({
                       <div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-mist">
                         <Image
                           src={template.coverImageUrl}
+                          unoptimized={template.coverImageUrl.startsWith("/api/media/")}
                           alt=""
                           fill
                           sizes="56px"

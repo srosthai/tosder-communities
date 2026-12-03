@@ -110,6 +110,7 @@ export function TripHero({
           {cover ? (
             <Image
               src={cover.src}
+              unoptimized={cover.src.startsWith("/api/media/")}
               alt={cover.alt}
               fill
               priority

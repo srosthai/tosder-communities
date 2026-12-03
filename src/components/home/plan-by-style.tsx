@@ -91,7 +91,7 @@ export function PlanByStyle({ routeCount }: { routeCount: number }) {
               <p className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-travel-deep">
                 Choose a mood
               </p>
-              <span className="font-khmer text-xs text-foreground/70">រីករាយដំណើរ</span>
+              <span className="font-khmer text-xs text-foreground/70">រីករាយក្នុងការធ្វើដំណើរកំសាន្ត</span>
             </div>
             <p className="mt-3 max-w-md text-sm leading-6 text-muted-foreground">
               Eight ways into the atlas. Every category opens the community

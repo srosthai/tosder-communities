@@ -29,6 +29,22 @@ export function isGeoPoint(value: MaybeGeoPoint): value is GeoPoint {
   );
 }
 
+/** Read explicit coordinate queries, not map viewport centers or place searches. */
+export function coordinatesFromMapUrl(value: string): GeoPoint | null {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+    const query = url.searchParams.get("query") ?? url.searchParams.get("q") ?? "";
+    const at = url.pathname.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
+    const match = query.match(/^(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)$/) ?? at;
+    if (!match) return null;
+    const point = { latitude: Number(match[1]), longitude: Number(match[2]) };
+    return isGeoPoint(point) ? point : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Great-circle distance in kilometres. */
 export function haversineKm(from: GeoPoint, to: GeoPoint) {
   const toRadians = (degrees: number) => (degrees * Math.PI) / 180;

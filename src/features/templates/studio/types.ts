@@ -67,6 +67,10 @@ export type ActivityState = {
   location: string;
   destinationId: string;
   description: string;
+  timeLabel: string;
+  mapUrl: string;
+  coverImageUrl: string;
+  galleryUrls: string[];
   /**
    * `null` means the creator has not set a cost yet. It is intentionally
    * different from an explicit 0, which means the stop is free.
@@ -87,7 +91,7 @@ export type BuilderState = {
   province: string;
   category: TravelCategory;
   coverImageUrl: string;
-  estimatedBudget: number;
+  estimatedBudget: string;
   status: "draft" | "published";
   days: DayState[];
 };
@@ -151,6 +155,10 @@ export const blankActivity = (type: ActivityType = "Attraction"): ActivityState 
   location: "",
   destinationId: "",
   description: "",
+  timeLabel: "",
+  mapUrl: "",
+  coverImageUrl: "",
+  galleryUrls: [],
   estimatedCost: null,
 });
 
@@ -168,8 +176,8 @@ export function createInitialState(initial?: TemplateEditData | null): BuilderSt
       description: "",
       province: "",
       category: "Temples",
-      coverImageUrl: "/images/angkor-dawn.webp",
-      estimatedBudget: 100,
+      coverImageUrl: "",
+      estimatedBudget: "100",
       status: "draft",
       days: [blankDay(1)],
     };
@@ -181,7 +189,7 @@ export function createInitialState(initial?: TemplateEditData | null): BuilderSt
     province: initial.province,
     category: initial.category,
     coverImageUrl: initial.coverImageUrl,
-    estimatedBudget: initial.estimatedBudget,
+    estimatedBudget: String(initial.estimatedBudget),
     status: initial.status,
     days: initial.days.map((day) => ({
       id: day.id,
@@ -196,6 +204,10 @@ export function createInitialState(initial?: TemplateEditData | null): BuilderSt
         location: activity.location,
         destinationId: activity.destinationId ?? "",
         description: activity.description,
+        timeLabel: activity.timeLabel,
+        mapUrl: activity.mapUrl,
+        coverImageUrl: activity.coverImageUrl,
+        galleryUrls: activity.galleryUrls,
         estimatedCost: activity.estimatedCost,
       })),
     })),
@@ -242,10 +254,13 @@ export function sanitizeRecoveredState(value: BuilderState): BuilderState {
     coverImageUrl:
       typeof value.coverImageUrl === "string"
         ? value.coverImageUrl.slice(0, 2048)
-        : "/images/angkor-dawn.webp",
-    estimatedBudget: Number.isFinite(value.estimatedBudget)
-      ? Math.min(100000, Math.max(0, value.estimatedBudget))
-      : 100,
+        : "",
+    estimatedBudget:
+      typeof value.estimatedBudget === "string"
+        ? value.estimatedBudget.slice(0, 16)
+        : Number.isFinite(value.estimatedBudget)
+          ? String(value.estimatedBudget)
+          : "100",
     status: value.status === "published" ? "published" : "draft",
     days: value.days.slice(0, 14).map((day, dayIndex) => ({
       id: typeof day.id === "string" ? day.id : uid(),
@@ -278,6 +293,10 @@ export function sanitizeRecoveredState(value: BuilderState): BuilderState {
           typeof activity.description === "string"
             ? activity.description.slice(0, 2000)
             : "",
+        timeLabel: typeof activity.timeLabel === "string" ? activity.timeLabel.slice(0, 160) : "",
+        mapUrl: typeof activity.mapUrl === "string" ? activity.mapUrl.slice(0, 2048) : "",
+        coverImageUrl: typeof activity.coverImageUrl === "string" ? activity.coverImageUrl.slice(0, 2048) : "",
+        galleryUrls: Array.isArray(activity.galleryUrls) ? activity.galleryUrls.filter((url): url is string => typeof url === "string").slice(0, 8) : [],
         estimatedCost:
           activity.estimatedCost === null
             ? null
@@ -461,6 +480,15 @@ export function buildStudioGallery(
     });
   }
 
+  for (const activity of state.days.flatMap((day) => day.activities)) {
+    if (activity.coverImageUrl) {
+      add({ id: `activity-${activity.id}-cover`, src: activity.coverImageUrl, alt: `${activity.title} cover photo`, place: state.province || "Trip photo", caption: activity.title || "Activity", isCover: false });
+    }
+    for (const [index, src] of activity.galleryUrls.entries()) {
+      add({ id: `activity-${activity.id}-${index}`, src, alt: `${activity.title} photo ${index + 1}`, place: state.province || "Trip photo", caption: activity.title || "Activity", isCover: false });
+    }
+  }
+
   return items;
 }
 
@@ -585,13 +613,12 @@ function basicsIssues(state: BuilderState): StudioIssue[] {
   }
 
   if (
-    !Number.isFinite(state.estimatedBudget) ||
-    state.estimatedBudget < 0 ||
-    state.estimatedBudget > 100000
+    !/^\d+(?:\.\d{1,2})?$/.test(state.estimatedBudget) ||
+    Number(state.estimatedBudget) > 100000
   ) {
     issues.push({
       path: "estimatedBudget",
-      message: "Use an estimate between 0 and 100,000 USD.",
+      message: "Enter an amount from 0 to 100,000 USD with up to two decimal places.",
       target: { step: 0, fieldId: "studio-budget" },
     });
   }
@@ -778,7 +805,7 @@ export function issuePathLabel(path: string, days: DayState[]) {
 }
 
 export function validateBasicsStep(state: BuilderState) {
-  return basicsIssues(state);
+  return basicsIssues(state).filter((issue) => issue.path !== "coverImageUrl");
 }
 
 export function validateRouteStep(state: BuilderState) {
@@ -808,7 +835,7 @@ export function buildRecommendations(
   const recommendations: StudioRecommendation[] = [];
   const coverage = routeCoverage(state.days, destinations);
   const costs = summarizeCosts(state.days);
-  const comparison = budgetComparison(costs.total, state.estimatedBudget);
+  const comparison = budgetComparison(costs.total, Number(state.estimatedBudget) || 0);
   const allStops = state.days.flatMap((day) => day.activities);
 
   if (gallery.length < 3) {

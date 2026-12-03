@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { count } from "drizzle-orm";
+import { and, count, eq } from "drizzle-orm";
 import { db, pool } from "./index";
 import {
   destinations,
@@ -14,6 +14,7 @@ import {
   trips,
 } from "./schema";
 import type { ItinerarySnapshot, ActivityType, TravelCategory } from "@/lib/types";
+import { CAMBODIA_PROVINCES } from "@/data/cambodia-provinces";
 
 const rankingMonthFor = (date: Date) =>
   new Intl.DateTimeFormat("en-CA", {
@@ -67,96 +68,6 @@ const demoProfiles = [
   },
 ];
 
-const demoDestinations = [
-  {
-    name: "Angkor Wat",
-    slug: "angkor-wat",
-    province: "Siem Reap",
-    category: "Temples" as const,
-    description:
-      "The largest religious monument in the world, best seen from the west causeway before sunrise. Give it a full morning, not a photo stop.",
-    coverImageUrl: "/images/angkor-dawn.webp",
-    latitude: "13.412500",
-    longitude: "103.867000",
-  },
-  {
-    name: "Bayon Temple",
-    slug: "bayon-temple",
-    province: "Siem Reap",
-    category: "Temples" as const,
-    description:
-      "A compact temple of giant stone faces at the center of Angkor Thom. The upper terrace is steep, memorable, and best in early light.",
-    coverImageUrl: "/images/bayon.webp",
-    latitude: "13.441300",
-    longitude: "103.858700",
-  },
-  {
-    name: "Ta Prohm",
-    slug: "ta-prohm",
-    province: "Siem Reap",
-    category: "Temples" as const,
-    description:
-      "Tree roots have claimed the corridors of this jungle temple. Enter from the east and let the shade do the work.",
-    coverImageUrl: "/images/ta-prohm.webp",
-    latitude: "13.434400",
-    longitude: "103.889100",
-  },
-  {
-    name: "Pub Street",
-    slug: "pub-street",
-    province: "Siem Reap",
-    category: "Food" as const,
-    description:
-      "Siem Reap's loudest street, useful for a cold drink and a late plate of noodles. The quiet food is one block back.",
-    coverImageUrl: "/images/pub-street.webp",
-    latitude: "13.354700",
-    longitude: "103.855000",
-  },
-  {
-    name: "Royal Palace",
-    slug: "royal-palace",
-    province: "Phnom Penh",
-    category: "Culture" as const,
-    description:
-      "Gold roofs, tiled courtyards, and the Silver Pagoda. Go early, dress respectfully, and leave time for the riverside walk.",
-    coverImageUrl: "/images/phnom-penh.webp",
-    latitude: "11.564000",
-    longitude: "104.931000",
-  },
-  {
-    name: "Koh Rong",
-    slug: "koh-rong",
-    province: "Preah Sihanouk",
-    category: "Beaches" as const,
-    description:
-      "A long ferry ride from Sihanoukville, then clear water, slow beaches, and a night sky that does not need a filter.",
-    coverImageUrl: "/images/koh-rong.webp",
-    latitude: "10.700000",
-    longitude: "103.300000",
-  },
-  {
-    name: "Bokor Mountain",
-    slug: "bokor-mountain",
-    province: "Kampot",
-    category: "Mountains" as const,
-    description:
-      "A cool, cloud-wrapped hill station above Kampot with old ruins, wide views, and a very large Buddha at the summit.",
-    coverImageUrl: "/images/bokor.webp",
-    latitude: "10.610000",
-    longitude: "104.030000",
-  },
-  {
-    name: "Kep Crab Market",
-    slug: "kep-crab-market",
-    province: "Kep",
-    category: "Food" as const,
-    description:
-      "Pick a crab, agree on the weight, and let the market kitchen cook it with green pepper. This is the reason to stop in Kep.",
-    coverImageUrl: "/images/kep.webp",
-    latitude: "10.482000",
-    longitude: "104.316000",
-  },
-];
 
 type SeedActivity = {
   title: string;
@@ -852,7 +763,131 @@ const demoTemplates: SeedTemplate[] = [
   },
 ];
 
+// Real landmark coordinates, not province centroids. A photo is set only when
+// a local image actually shows that place.
+const demoStops: Record<string, { latitude: number; longitude: number; image?: string }> = {
+  "one-perfect-day-in-siem-reap::Angkor Wat sunrise": { latitude: 13.412469, longitude: 103.866986, image: "/images/angkor-dawn.webp" },
+  "one-perfect-day-in-siem-reap::Local breakfast": { latitude: 13.3539, longitude: 103.8551 },
+  "one-perfect-day-in-siem-reap::Bayon Temple": { latitude: 13.4411, longitude: 103.859, image: "/images/bayon.webp" },
+  "one-perfect-day-in-siem-reap::Khmer lunch under the trees": { latitude: 13.3558, longitude: 103.8558 },
+  "one-perfect-day-in-siem-reap::Ta Prohm": { latitude: 13.4348, longitude: 103.8893, image: "/images/ta-prohm.webp" },
+  "one-perfect-day-in-siem-reap::Dinner and Pub Street": { latitude: 13.3552, longitude: 103.8554, image: "/images/pub-street.webp" },
+  "two-days-exploring-angkor::Ta Prohm before the crowd": { latitude: 13.4348, longitude: 103.8893, image: "/images/ta-prohm.webp" },
+  "two-days-exploring-angkor::Bayon and the faces": { latitude: 13.4411, longitude: 103.859, image: "/images/bayon.webp" },
+  "two-days-exploring-angkor::Riverside lunch": { latitude: 13.3562, longitude: 103.8565 },
+  "two-days-exploring-angkor::Angkor Wat sunset": { latitude: 13.412469, longitude: 103.866986, image: "/images/angkor-dawn.webp" },
+  "two-days-exploring-angkor::Banteay Srei": { latitude: 13.59889, longitude: 103.96278 },
+  "two-days-exploring-angkor::Village lunch": { latitude: 13.105075, longitude: 104.125867 },
+  "two-days-exploring-angkor::Tonle Sap stilt village": { latitude: 13.1058, longitude: 104.1264 },
+  "two-days-exploring-angkor::Night market noodles": { latitude: 13.3542, longitude: 103.8602, image: "/images/pub-street.webp" },
+  "phnom-penh-weekend-escape::Central Market breakfast": { latitude: 11.5694, longitude: 104.9206 },
+  "phnom-penh-weekend-escape::National Museum": { latitude: 11.5656, longitude: 104.9294, image: "/images/phnom-penh.webp" },
+  "phnom-penh-weekend-escape::Royal Palace": { latitude: 11.5639, longitude: 104.931, image: "/images/phnom-penh.webp" },
+  "phnom-penh-weekend-escape::Riverside sunset walk": { latitude: 11.57, longitude: 104.9305, image: "/images/phnom-penh.webp" },
+  "phnom-penh-weekend-escape::Tuol Sleng Genocide Museum": { latitude: 11.54944, longitude: 104.91778 },
+  "phnom-penh-weekend-escape::Long lunch and coffee": { latitude: 11.548, longitude: 104.931 },
+  "phnom-penh-weekend-escape::Russian Market": { latitude: 11.5402, longitude: 104.9125 },
+  "koh-rong-island-adventure::Fast ferry to the island": { latitude: 10.609, longitude: 103.522 },
+  "koh-rong-island-adventure::Long Set Beach check-in": { latitude: 10.682299, longitude: 103.286606, image: "/images/koh-rong.webp" },
+  "koh-rong-island-adventure::Sunset swim and beach barbecue": { latitude: 10.6835, longitude: 103.2852, image: "/images/koh-rong.webp" },
+  "koh-rong-island-adventure::Walk to Sok San village": { latitude: 10.69, longitude: 103.24, image: "/images/koh-rong.webp" },
+  "koh-rong-island-adventure::Lazy Beach": { latitude: 10.6406, longitude: 103.2634, image: "/images/koh-rong.webp" },
+  "koh-rong-island-adventure::Night paddle": { latitude: 10.6828, longitude: 103.286, image: "/images/koh-rong.webp" },
+  "koh-rong-island-adventure::Morning swim": { latitude: 10.6842, longitude: 103.2845, image: "/images/koh-rong.webp" },
+  "koh-rong-island-adventure::Ferry back": { latitude: 10.609, longitude: 103.522 },
+  "kampot-and-kep-road-trip::Kampot riverfront walk": { latitude: 10.6108, longitude: 104.1798, image: "/images/kampot.webp" },
+  "kampot-and-kep-road-trip::La Plantation pepper farm": { latitude: 10.609976, longitude: 104.316219 },
+  "kampot-and-kep-road-trip::Sunset boat": { latitude: 10.6102, longitude: 104.1812, image: "/images/kampot.webp" },
+  "kampot-and-kep-road-trip::Bokor Mountain": { latitude: 10.62, longitude: 104.023, image: "/images/bokor.webp" },
+  "kampot-and-kep-road-trip::Crab lunch in Kep": { latitude: 10.487639, longitude: 104.288642, image: "/images/kep.webp" },
+  "kampot-and-kep-road-trip::Kep sunset": { latitude: 10.4805, longitude: 104.293, image: "/images/kep.webp" },
+  "kampot-and-kep-road-trip::Riverside coffee": { latitude: 10.611, longitude: 104.1815, image: "/images/kampot.webp" },
+  "kampot-and-kep-road-trip::Phnom Chhnork cave": { latitude: 10.64278, longitude: 104.27012 },
+  "cambodia-culture-and-food-tour::Old market breakfast": { latitude: 13.3539, longitude: 103.8551 },
+  "cambodia-culture-and-food-tour::Artisans Angkor workshop": { latitude: 13.35263, longitude: 103.85186 },
+  "cambodia-culture-and-food-tour::Khmer cooking class": { latitude: 13.3565, longitude: 103.8548 },
+  "cambodia-culture-and-food-tour::Angkor Wat": { latitude: 13.412469, longitude: 103.866986, image: "/images/angkor-dawn.webp" },
+  "cambodia-culture-and-food-tour::Lunch at a local kitchen": { latitude: 13.358, longitude: 103.8572 },
+  "cambodia-culture-and-food-tour::Bayon at golden hour": { latitude: 13.4411, longitude: 103.859, image: "/images/bayon.webp" },
+  "cambodia-culture-and-food-tour::Tonle Sap boat": { latitude: 13.105075, longitude: 104.125867 },
+  "cambodia-culture-and-food-tour::Afternoon rest": { latitude: 13.361, longitude: 103.86 },
+  "cambodia-culture-and-food-tour::Night market food crawl": { latitude: 13.3542, longitude: 103.8602, image: "/images/pub-street.webp" },
+  "cambodia-culture-and-food-tour::Riverside breakfast": { latitude: 13.3548, longitude: 103.8562 },
+};
+
+function clockLabel(value: string) {
+  const [hourText, minute = "00"] = value.split(":");
+  const hour = Number(hourText);
+  if (!Number.isFinite(hour)) return value;
+  const period = hour >= 12 ? "PM" : "AM";
+  return `${hour % 12 || 12}:${minute} ${period}`;
+}
+
+function demoActivityMedia(templateSlug: string, activity: SeedActivity) {
+  const stop = demoStops[`${templateSlug}::${activity.title}`];
+  if (!stop) throw new Error(`Missing map coordinates for ${templateSlug} / ${activity.title}`);
+  const point = `${stop.latitude.toFixed(6)},${stop.longitude.toFixed(6)}`;
+  return {
+    mapUrl: `https://www.google.com/maps/search/?api=1&query=${point}`,
+    coverImageUrl: stop.image ?? "",
+    timeLabel: `${clockLabel(activity.startTime)} – ${clockLabel(activity.endTime)}`,
+  };
+}
+
+async function refreshDemoTemplates() {
+  let matched = 0;
+  let updated = 0;
+  let missing = 0;
+  for (const seed of demoTemplates) {
+    const [template] = await db.select({ id: templates.id }).from(templates)
+      .where(and(eq(templates.slug, seed.slug), eq(templates.creatorId, seed.creatorId))).limit(1);
+    if (!template) {
+      missing += seed.days.reduce((total, day) => total + day.activities.length, 0);
+      continue;
+    }
+    const days = await db.select().from(templateDays).where(eq(templateDays.templateId, template.id));
+    for (const [dayIndex, day] of seed.days.entries()) {
+      const row = days.find((entry) => entry.dayNumber === dayIndex + 1);
+      if (!row) {
+        missing += day.activities.length;
+        continue;
+      }
+      const activities = await db.select().from(templateActivities).where(eq(templateActivities.templateDayId, row.id));
+      for (const [index, activity] of day.activities.entries()) {
+        const existing = activities.find((entry) => entry.sortOrder === index && entry.title === activity.title);
+        if (!existing) {
+          missing += 1;
+          continue;
+        }
+        matched += 1;
+        const media = demoActivityMedia(seed.slug, activity);
+        const coverImageUrl = media.coverImageUrl || existing.coverImageUrl;
+        if (
+          media.mapUrl !== existing.mapUrl ||
+          media.timeLabel !== existing.timeLabel ||
+          coverImageUrl !== existing.coverImageUrl ||
+          existing.destinationId !== null
+        ) {
+          await db.update(templateActivities).set({
+            mapUrl: media.mapUrl,
+            timeLabel: media.timeLabel,
+            coverImageUrl,
+            destinationId: null,
+          }).where(eq(templateActivities.id, existing.id));
+          updated += 1;
+        }
+      }
+    }
+  }
+  console.log(JSON.stringify({ matchedDemoActivities: matched, updatedDemoActivities: updated, missingDemoActivities: missing }));
+}
+
 async function main() {
+  if (process.argv.includes("--refresh-demo")) {
+    await refreshDemoTemplates();
+    await pool.end();
+    return;
+  }
   const existing = await db.select({ value: count() }).from(templates);
   if ((existing[0]?.value ?? 0) > 0) {
     console.log("Seed skipped: templates already exist.");
@@ -865,9 +900,27 @@ async function main() {
   await db
     .insert(destinations)
     .values(
-      demoDestinations.map((destination) => ({
-        ...destination,
-        category: destination.category,
+      CAMBODIA_PROVINCES.map((province) => ({
+        name: province.name,
+        slug: province.slug,
+        province: province.name,
+        category: province.category,
+        description: province.description,
+        coverImageUrl: province.coverImageUrl,
+        latitude: province.latitude,
+        longitude: province.longitude,
+        status: "published" as const,
+        isFeatured: province.featured,
+        address: province.capital,
+        travelTips: province.travelTips,
+        code: province.code,
+        nameKm: province.nameKm,
+        capital: province.capital,
+        region: province.region,
+        areaKm2: province.areaKm2,
+        population: province.population,
+        populationYear: province.populationYear,
+        borders: province.borders,
       })),
     )
     .onConflictDoNothing();
@@ -914,10 +967,9 @@ async function main() {
           startTime: activity.startTime,
           endTime: activity.endTime,
           location: activity.location,
-          destinationId: activity.destinationSlug
-            ? (destinationBySlug.get(activity.destinationSlug)?.id ?? null)
-            : null,
+          destinationId: null,
           description: activity.description,
+          ...demoActivityMedia(seed.slug, activity),
           estimatedCost: activity.estimatedCost.toFixed(2),
           sortOrder: activityIndex,
         })),

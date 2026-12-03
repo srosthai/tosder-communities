@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -13,6 +12,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { SelectField } from "@/components/ui/select-field";
 import { Checkbox } from "@/components/ui/checkbox";
 import { TRAVEL_CATEGORIES, type TravelCategory } from "@/lib/types";
+import { ProvinceAtlasMap } from "@/components/maps/province-atlas-map";
+import { CoverMedia } from "@/components/shared/cover-media";
+import { PhotoUpload } from "@/components/shared/photo-upload";
 
 type DestinationRecord = {
   id: string;
@@ -30,6 +32,14 @@ type DestinationRecord = {
   entranceFee: string | null;
   openingHours: string | null;
   travelTips: string | null;
+  code?: string | null;
+  nameKm?: string | null;
+  capital?: string | null;
+  region?: string | null;
+  areaKm2?: number | null;
+  population?: number | null;
+  populationYear?: number | null;
+  borders?: string[] | null;
 };
 
 export function DestinationForm({
@@ -48,7 +58,7 @@ export function DestinationForm({
     province: initial?.province ?? "",
     category: (initial?.category ?? "Temples") as TravelCategory,
     description: initial?.description ?? "",
-    coverImageUrl: initial?.coverImageUrl ?? "/images/angkor-dawn.webp",
+    coverImageUrl: initial?.coverImageUrl ?? "",
     status: (initial?.status ?? "draft") as "draft" | "published" | "archived",
     isFeatured: initial?.isFeatured ?? false,
     address: initial?.address ?? "",
@@ -62,6 +72,7 @@ export function DestinationForm({
   const [error, setError] = useState("");
   const [issues, setIssues] = useState<Array<{ path: string; message: string }>>([]);
 
+  const locked = Boolean(initial?.code);
   const update = (patch: Partial<typeof form>) =>
     setForm((current) => ({ ...current, ...patch }));
 
@@ -124,18 +135,45 @@ export function DestinationForm({
           </div>
         )}
 
+        {locked && initial?.slug ? (
+          <section className="overflow-hidden rounded-xl border border-border bg-card">
+            <div className="h-72">
+              <ProvinceAtlasMap highlightSlug={initial.slug} className="h-full" />
+            </div>
+            <dl className="grid gap-3 border-t border-border p-4 sm:grid-cols-3">
+              {[
+                ["Khmer", initial.nameKm],
+                ["Capital", initial.capital],
+                ["Region", initial.region],
+                ["Map code", initial.code],
+                ["Area", initial.areaKm2 ? `${initial.areaKm2.toLocaleString("en-US")} km²` : null],
+                ["Population", initial.population ? `${initial.population.toLocaleString("en-US")} · ${initial.populationYear ?? 2019}` : null],
+              ].map(([label, value]) => (
+                <div key={label}>
+                  <dt className="text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{label}</dt>
+                  <dd className="mt-1 text-sm font-semibold">{value || "—"}</dd>
+                </div>
+              ))}
+              <div className="sm:col-span-3">
+                <dt className="text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Borders</dt>
+                <dd className="mt-1 text-sm">{initial.borders?.join(", ") || "—"}</dd>
+              </div>
+            </dl>
+          </section>
+        ) : null}
+
         <section className="rounded-xl border border-border bg-card p-5">
-          <h2 className="text-sm font-semibold">Destination information</h2>
+          <h2 className="text-sm font-semibold">{locked ? "Province copy" : "Destination information"}</h2>
           <p className="mt-1 text-xs text-muted-foreground">The core content shown on the public destination page.</p>
           <div className="mt-4 space-y-4">
             <div>
               <Label htmlFor="destination-name" className="mb-1.5 block text-xs">Name *</Label>
-              <Input id="destination-name" value={form.name} onChange={(event) => update({ name: event.target.value })} className="h-11 border-border" />
+              <Input id="destination-name" value={form.name} onChange={(event) => update({ name: event.target.value })} readOnly={locked} className="h-11 border-border" />
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <Label htmlFor="destination-slug" className="mb-1.5 block text-xs">Slug</Label>
-                <Input id="destination-slug" value={form.slug} onChange={(event) => update({ slug: event.target.value })} placeholder="Generated from the name if empty" className="h-11 border-border" />
+                <Input id="destination-slug" value={form.slug} onChange={(event) => update({ slug: event.target.value })} readOnly={locked} placeholder="Generated from the name if empty" className="h-11 border-border" />
               </div>
               <div>
                 <Label htmlFor="destination-province" className="mb-1.5 block text-xs">Province *</Label>
@@ -183,7 +221,9 @@ export function DestinationForm({
               </div>
             </div>
             <div>
-              <Label htmlFor="destination-cover" className="mb-1.5 block text-xs">Cover image URL *</Label>
+              <Label htmlFor="destination-cover" className="mb-1.5 block text-xs">Cover photo *</Label>
+              <PhotoUpload onUpload={(coverImageUrl) => update({ coverImageUrl })} label="Upload cover photo" />
+              <Label htmlFor="destination-cover" className="mb-1.5 mt-3 block text-xs">Or use an image URL</Label>
               <Input id="destination-cover" value={form.coverImageUrl} onChange={(event) => update({ coverImageUrl: event.target.value })} className="h-11 border-border" />
             </div>
             <label className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -246,7 +286,7 @@ export function DestinationForm({
         <div className="overflow-hidden rounded-xl border border-border bg-card">
           <div className="relative aspect-[4/3] bg-muted">
             {form.coverImageUrl ? (
-              <Image src={form.coverImageUrl} alt="" fill sizes="300px" className="object-cover" />
+              <CoverMedia src={form.coverImageUrl} alt="" sizes="300px" />
             ) : (
               <div className="flex size-full items-center justify-center text-muted-foreground">
                 <ImageIcon className="size-6" />
