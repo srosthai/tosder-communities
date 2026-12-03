@@ -494,6 +494,79 @@ export async function getDestinations(filters: {
   }));
 }
 
+export type HeroProvince = {
+  slug: string;
+  name: string;
+  nameKm: string | null;
+  capital: string | null;
+  region: string | null;
+  description: string | null;
+  coverImageUrl: string | null;
+  featured: boolean;
+  published: boolean;
+  destinationCount: number;
+  templateCount: number;
+  qualifiedUseCount: number;
+};
+
+/** Public province records for the homepage map. Unpublished rows keep their name only. */
+export async function getHeroProvinces(): Promise<HeroProvince[]> {
+  const [rows, templateRows, destinationRows, useRows] = await Promise.all([
+    db
+      .select()
+      .from(destinations)
+      .where(sql`${destinations.code} is not null`)
+      .orderBy(asc(destinations.name)),
+    db
+      .select({
+        province: templates.province,
+        value: sql<number>`count(*)::int`,
+      })
+      .from(templates)
+      .where(eq(templates.status, "published"))
+      .groupBy(templates.province),
+    db
+      .select({
+        province: destinations.province,
+        value: sql<number>`count(*)::int`,
+      })
+      .from(destinations)
+      .where(eq(destinations.status, "published"))
+      .groupBy(destinations.province),
+    db
+      .select({
+        province: templates.province,
+        value: sql<number>`count(*)::int`,
+      })
+      .from(templateUsageEvents)
+      .innerJoin(templates, eq(templates.id, templateUsageEvents.templateId))
+      .where(and(eq(templateUsageEvents.isValid, true), eq(templates.status, "published")))
+      .groupBy(templates.province),
+  ]);
+
+  const templatesByProvince = new Map(templateRows.map((row) => [row.province, row.value]));
+  const destinationsByProvince = new Map(destinationRows.map((row) => [row.province, row.value]));
+  const usesByProvince = new Map(useRows.map((row) => [row.province, row.value]));
+
+  return rows.map((row) => {
+    const published = row.status === "published";
+    return {
+      slug: row.slug,
+      name: row.name,
+      nameKm: published ? row.nameKm : null,
+      capital: published ? row.capital : null,
+      region: published ? row.region : null,
+      description: published ? row.description : null,
+      coverImageUrl: published ? row.coverImageUrl : null,
+      featured: published && row.isFeatured,
+      published,
+      destinationCount: destinationsByProvince.get(row.province) ?? 0,
+      templateCount: templatesByProvince.get(row.province) ?? 0,
+      qualifiedUseCount: usesByProvince.get(row.province) ?? 0,
+    };
+  });
+}
+
 export async function getDestinationBySlug(slug: string) {
   const [destination] = await db
     .select()

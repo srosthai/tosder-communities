@@ -6,9 +6,23 @@ import { SearchableSelect } from "@/components/ui/searchable-select";
 import { SelectField } from "@/components/ui/select-field";
 import { TRAVEL_CATEGORIES } from "@/lib/types";
 
-export function HomeSearch({ provinces }: { provinces: string[] }) {
-  const [province, setProvince] = useState("all");
+export function HomeSearch({
+  provinces,
+  province: provinceProp,
+  onProvinceChange,
+}: {
+  provinces: string[];
+  province?: string;
+  onProvinceChange?: (province: string) => void;
+}) {
+  const [localProvince, setLocalProvince] = useState("all");
   const [category, setCategory] = useState("all");
+  const province = provinceProp ?? localProvince;
+
+  function setProvince(next: string) {
+    if (provinceProp === undefined) setLocalProvince(next);
+    onProvinceChange?.(next);
+  }
 
   return (
     <form

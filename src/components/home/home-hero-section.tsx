@@ -1,0 +1,90 @@
+"use client";
+
+import Image from "next/image";
+import { useState, type ReactNode } from "react";
+import { HomeSearch } from "@/components/home/home-search";
+import {
+  HeroCambodiaMap,
+  heroProvinceName,
+  slugForProvinceName,
+} from "@/components/home/cambodia-map/hero-cambodia-map";
+import type { HeroProvince } from "@/db/queries";
+import type { CambodiaShape } from "@/lib/geography/cambodia-map-types";
+
+export function HomeHeroSection({
+  children,
+  shapes,
+  provinces,
+  searchProvinces,
+}: {
+  children: ReactNode;
+  shapes: CambodiaShape[];
+  provinces: HeroProvince[];
+  searchProvinces: string[];
+}) {
+  const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
+  const searchProvince = heroProvinceName(provinces, selectedSlug);
+
+  return (
+    <>
+      <section className="relative isolate -mt-[4.75rem] overflow-hidden bg-[#f4f7ee] pb-8 pt-28 text-foreground sm:-mt-20 sm:pb-10 sm:pt-32 dark:bg-[#101A15] dark:text-cream">
+        <Image
+          src="/hero-light.png"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center dark:hidden"
+        />
+        <Image
+          src="/hero-dark.png"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="hidden object-cover object-center dark:block"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 left-0 hidden w-[min(46rem,58%)] bg-gradient-to-r from-white/80 via-white/45 to-transparent lg:block dark:from-[#101A15]/80 dark:via-[#101A15]/35 dark:to-transparent"
+        />
+        <div className="relative z-10 mx-auto grid w-full max-w-[1320px] gap-8 px-5 sm:px-8 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] lg:items-center lg:gap-6">
+          <div className="order-2 lg:order-1">{children}</div>
+          <div className="order-1 lg:order-2">
+            <HeroCambodiaMap
+              shapes={shapes}
+              provinces={provinces}
+              selectedSlug={selectedSlug}
+              onSelect={setSelectedSlug}
+            />
+          </div>
+        </div>
+        <div
+          data-hero-search
+          className="relative z-20 mx-auto mt-6 w-full max-w-[1240px] px-4 sm:mt-8 sm:px-8"
+        >
+          <div className="rounded-[1.5rem] border border-white/15 bg-card/80 p-5 shadow-float backdrop-blur-xl sm:p-6">
+          <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+            <h2
+              id="home-search-title"
+              className="font-heading text-lg font-semibold tracking-[-0.035em] text-foreground sm:text-xl"
+            >
+              Where to next?
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              Search the atlas by place, province, or mood.
+            </p>
+          </div>
+          <HomeSearch
+            provinces={searchProvinces}
+            province={searchProvince}
+            onProvinceChange={(name) => {
+              setSelectedSlug(name === "all" ? null : slugForProvinceName(provinces, name));
+            }}
+          />
+        </div>
+        </div>
+      </section>
+    </>
+  );
+}

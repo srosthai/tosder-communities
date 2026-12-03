@@ -414,6 +414,62 @@ body::-webkit-scrollbar {
   text-stroke-color: #f5f5ef;
 }
 
+.hero-province {
+  fill: transparent;
+  stroke: #527a30;
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+}
+.hero-province[data-hover="true"] {
+  fill: rgb(197 243 107 / 0.28);
+}
+.hero-province[data-selected="true"] {
+  fill: rgb(197 243 107 / 0.46);
+  stroke: #18251d;
+  stroke-width: 1.8;
+}
+.hero-province:focus-visible {
+  stroke: #18251d;
+  stroke-width: 2.4;
+}
+.dark .hero-province {
+  fill: transparent;
+  stroke: #c5f36b;
+}
+.dark .hero-province[data-hover="true"] {
+  fill: rgb(197 243 107 / 0.16);
+}
+.dark .hero-province[data-selected="true"] {
+  fill: rgb(197 243 107 / 0.34);
+  stroke: #f5f5ef;
+}
+.dark .hero-province:focus-visible {
+  stroke: #f5f5ef;
+}
+.hero-country-outline path {
+  fill: none;
+  stroke: #527a30;
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+}
+.dark .hero-country-outline path {
+  stroke: #c5f36b;
+}
+.hero-map-label {
+  font-size: 11px;
+  fill: #18251d;
+  stroke: rgb(255 255 255 / 0.88);
+  stroke-width: 3px;
+  paint-order: stroke fill;
+}
+.dark .hero-map-label {
+  fill: #f5f5ef;
+  stroke: rgb(16 26 21 / 0.82);
+}
+.hero-map-label[data-selected="true"] {
+  fill: #18251d;
+}
+
 @media (min-width: 1024px) {
   .text-outline,
   .text-outline-light {
