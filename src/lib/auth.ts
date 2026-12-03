@@ -5,6 +5,7 @@ import { cache } from "react";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
 import { profiles, type Profile } from "@/db/schema";
+import { notifyNewAccount } from "@/lib/telegram";
 
 export const getOptionalProfile = cache(async (): Promise<Profile | null> => {
   const { userId } = await auth();
@@ -27,7 +28,7 @@ export const getOptionalProfile = cache(async (): Promise<Profile | null> => {
   const avatarUrl = clerkUser?.imageUrl ?? null;
   const email = clerkUser?.primaryEmailAddress?.emailAddress ?? null;
 
-  const [profile] = await db
+  const [created] = await db
     .insert(profiles)
     .values({
       id: userId,
@@ -38,17 +39,23 @@ export const getOptionalProfile = cache(async (): Promise<Profile | null> => {
       role: "member",
       status: "active",
     })
-    .onConflictDoUpdate({
-      target: profiles.id,
-      set: {
-        email,
-        displayName,
-        avatarUrl,
-        updatedAt: new Date(),
-      },
-    })
+    .onConflictDoNothing()
     .returning();
 
+  if (created) {
+    try {
+      await notifyNewAccount(created);
+    } catch (error) {
+      console.error("Telegram signup notice failed", error);
+    }
+    return created;
+  }
+
+  const [profile] = await db
+    .select()
+    .from(profiles)
+    .where(eq(profiles.id, userId))
+    .limit(1);
   return profile ?? null;
 });
 
