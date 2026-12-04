@@ -40,14 +40,14 @@ export function CoverPicker({
 
   return (
     <div id="studio-cover" className="scroll-mt-28">
-      <div className="overflow-hidden rounded-[14px] border border-border bg-card">
-        <div className="relative aspect-[16/9] bg-mist">
+      <div className="flex flex-col gap-4 rounded-[14px] border border-border bg-card p-4 sm:flex-row sm:items-center">
+        <div className="relative h-36 w-full shrink-0 overflow-hidden rounded-[10px] bg-mist sm:h-28 sm:w-48">
           {state.coverImageUrl ? (
             <Image
               src={state.coverImageUrl}
               alt={state.title ? `${state.title} cover preview` : "Trip cover preview"}
               fill
-              sizes="(max-width: 1024px) 100vw, 720px"
+              sizes="(max-width: 640px) 100vw, 192px"
               unoptimized={state.coverImageUrl.startsWith("/api/media/")}
               className="object-cover"
             />
@@ -57,40 +57,38 @@ export function CoverPicker({
               <p className="text-xs">No cover selected yet</p>
             </div>
           )}
-          <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-forest/90 via-forest/35 to-transparent p-4 pt-12">
-            <div className="min-w-0">
-              <p className="text-[0.58rem] font-bold uppercase tracking-[0.16em] text-lime">
-                Current cover
-              </p>
-              <p className="mt-1 truncate text-sm font-semibold text-cream">
-                {state.province || "Choose a province"}
-              </p>
-            </div>
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <p className="text-sm font-semibold text-foreground">
+              {state.coverImageUrl ? "Cover photo selected" : "Choose a cover photo"}
+            </p>
             {selectedInLibrary && (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-cream/95 px-2.5 py-1 text-[0.6rem] font-semibold text-forest">
+              <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-1 text-xs font-medium text-muted-foreground">
                 <Check aria-hidden className="size-3" />
                 From library
               </span>
             )}
           </div>
-        </div>
-        <div className="flex flex-col gap-2 border-t border-border p-4 sm:flex-row sm:items-center sm:justify-between">
-          <PhotoUpload onUpload={onCoverChange} label="Upload cover photo" />
-          <Button
-            type="button"
-            variant="outline"
-            className="h-11 shrink-0 rounded-xl border-border"
-            onClick={() => setShowUrl((value) => !value)}
-            aria-expanded={showUrl}
-          >
-            <Link2 aria-hidden className="size-4" />
-            {showUrl ? "Hide image URL" : "Use an image URL"}
-          </Button>
+          <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
+            <PhotoUpload onUpload={onCoverChange} label={state.coverImageUrl ? "Replace cover photo" : "Upload cover photo"} />
+            <Button
+              type="button"
+              variant="outline"
+              className="h-11 shrink-0 rounded-lg border-border"
+              onClick={() => setShowUrl((value) => !value)}
+              aria-expanded={showUrl}
+              aria-controls="studio-cover-url-panel"
+            >
+              <Link2 aria-hidden className="size-4" />
+              {showUrl ? "Hide image URL" : "Use an image URL"}
+            </Button>
+          </div>
         </div>
       </div>
 
       {showUrl && (
-        <div className="mt-3 rounded-2xl border border-dashed border-border bg-muted/30 p-4">
+        <div id="studio-cover-url-panel" className="mt-3 rounded-[14px] border border-dashed border-border bg-muted/30 p-4">
           <Label htmlFor="studio-cover-url" className="text-xs">
             Optional custom image URL
           </Label>
