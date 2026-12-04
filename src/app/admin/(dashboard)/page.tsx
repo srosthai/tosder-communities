@@ -36,6 +36,7 @@ export default async function AdminDashboardPage() {
         description="A live view of the platform. Every number and list on this page comes from the Neon database."
         actions={
           <>
+            <TelegramTestButton configured={telegram.hasToken && telegram.hasChatId} />
             <Link
               href="/admin/destinations/create"
               className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
@@ -52,8 +53,6 @@ export default async function AdminDashboardPage() {
           </>
         }
       />
-
-      <TelegramTestButton configured={telegram.hasToken && telegram.hasChatId} />
 
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-5">
         <AdminStatsCard label="Users" value={overview.users.total} hint={`${overview.users.active} active`} />
