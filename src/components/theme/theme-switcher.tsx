@@ -1,6 +1,7 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useRef, useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
 import { useTheme } from "next-themes";
 import { Moon, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -23,6 +24,33 @@ export function ThemeSwitcher({ className }: { className?: string }) {
   const { theme, setTheme } = useTheme();
   const mounted = useMounted();
   const isDark = mounted && theme === "dark";
+  const transitionRef = useRef<ViewTransition | null>(null);
+
+  function toggleTheme() {
+    if (!mounted) return;
+    const nextTheme = isDark ? "light" : "dark";
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    transitionRef.current?.skipTransition();
+
+    if (reducedMotion || typeof document.startViewTransition !== "function") {
+      setTheme(nextTheme);
+      return;
+    }
+
+    const root = document.documentElement;
+    root.classList.add("theme-transition");
+    const transition = document.startViewTransition(() => {
+      flushSync(() => setTheme(nextTheme));
+    });
+    transitionRef.current = transition;
+    const cleanup = () => {
+      if (transitionRef.current === transition) {
+        transitionRef.current = null;
+        root.classList.remove("theme-transition");
+      }
+    };
+    void transition.finished.then(cleanup, cleanup);
+  }
 
   return (
     <button
@@ -38,10 +66,7 @@ export function ThemeSwitcher({ className }: { className?: string }) {
       }
       title={isDark ? "Switch to light mode" : "Switch to dark mode"}
       disabled={!mounted}
-      onClick={() => {
-        if (!mounted) return;
-        setTheme(isDark ? "light" : "dark");
-      }}
+      onClick={toggleTheme}
       className={cn(
         "group/theme relative inline-flex h-9 w-16 shrink-0 items-center rounded-full border p-1 transition-colors duration-200 outline-none focus-visible:ring-3 focus-visible:ring-ring/40 disabled:cursor-wait",
         isDark
@@ -68,17 +93,14 @@ export function ThemeSwitcher({ className }: { className?: string }) {
       <span
         aria-hidden="true"
         className={cn(
-          "relative z-10 flex size-7 items-center justify-center rounded-full shadow-sm transition-transform duration-200 ease-out",
+          "relative z-10 flex size-7 items-center justify-center rounded-full shadow-sm transition-[transform,background-color,color] duration-300 ease-out motion-reduce:transition-none",
           isDark
             ? "translate-x-7 bg-lime text-forest"
             : "translate-x-0 bg-background text-forest",
         )}
       >
-        {isDark ? (
-          <Moon className="size-4" />
-        ) : (
-          <Sun className="size-4" />
-        )}
+        <Sun className={cn("absolute size-4 transition-[transform,opacity] duration-300 motion-reduce:transition-none", isDark ? "-rotate-90 scale-50 opacity-0" : "rotate-0 scale-100 opacity-100")} />
+        <Moon className={cn("absolute size-4 transition-[transform,opacity] duration-300 motion-reduce:transition-none", isDark ? "rotate-0 scale-100 opacity-100" : "rotate-90 scale-50 opacity-0")} />
       </span>
     </button>
   );

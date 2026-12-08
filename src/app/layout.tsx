@@ -89,7 +89,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           defaultTheme="light"
           enableSystem={false}
           themes={["light", "dark"]}
-          disableTransitionOnChange
           storageKey="tosder-theme"
         >
           <ThemedClerkProvider>
