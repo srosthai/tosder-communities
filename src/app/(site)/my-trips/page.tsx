@@ -57,7 +57,7 @@ export default async function MyTripsPage({
   ];
 
   return (
-    <div className="mx-auto w-full max-w-[1280px] px-5 pb-20 pt-10 sm:px-8 sm:pt-12">
+    <div className="mx-auto w-full max-w-[1280px] px-5 pb-20 pt-6 sm:px-8 sm:pt-12">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-sm font-semibold text-travel-deep">Your travel space</p>
@@ -86,15 +86,16 @@ export default async function MyTripsPage({
         </div>
       </div>
 
-      <div className="mt-8 flex gap-1 overflow-x-auto border-b border-line">
+      <nav aria-label="Trip sections" className="mt-6 flex gap-1 overflow-x-auto rounded-xl bg-muted p-1 sm:mt-8 sm:rounded-none sm:border-b sm:border-line sm:bg-transparent sm:p-0">
         {tabs.map((item) => (
           <Link
             key={item.value}
             href={`/my-trips?tab=${item.value}`}
+            aria-current={tab === item.value ? "page" : undefined}
             className={
               tab === item.value
-                ? "relative inline-flex h-11 shrink-0 items-center gap-2 px-3 text-sm font-semibold text-navy after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-travel"
-                : "inline-flex h-11 shrink-0 items-center gap-2 px-3 text-sm font-medium text-slate transition-colors hover:text-navy"
+                ? "relative inline-flex h-11 shrink-0 items-center gap-2 rounded-lg bg-card px-3 text-sm font-semibold text-navy sm:rounded-none sm:bg-transparent sm:after:absolute sm:after:inset-x-2 sm:after:bottom-0 sm:after:h-0.5 sm:after:rounded-full sm:after:bg-travel"
+                : "inline-flex h-11 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-medium text-slate transition-colors hover:text-navy"
             }
           >
             <item.icon className="size-4" />
@@ -104,7 +105,7 @@ export default async function MyTripsPage({
             </span>
           </Link>
         ))}
-      </div>
+      </nav>
 
       <div className="mt-6">
         {tab === "trips" &&

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Bookmark, Menu, Plus } from "lucide-react";
+import { ArrowUpRight, Bookmark, Compass, Home, Menu, Plus, UserRound } from "lucide-react";
 import { UserMenu } from "@/components/layout/user-menu";
 import { Wordmark } from "@/components/brand/tosder-mark";
 import { ThemeSwitcher } from "@/components/theme/theme-switcher";
@@ -53,6 +53,9 @@ export function SiteNavbar({ signedIn, initialSavedCount = 0, initialTripCount =
   const [savedCount, setSavedCount] = useState(initialSavedCount);
   const [tripCount, setTripCount] = useState(initialTripCount);
   const pathname = usePathname();
+  const hasMobileActionBar =
+    /^\/templates\/[^/]+(?:\/edit)?\/?$/.test(pathname) ||
+    /^\/my-trips\/[^/]+\/?$/.test(pathname);
 
   useEffect(() => {
     if (!signedIn) return;
@@ -88,7 +91,7 @@ export function SiteNavbar({ signedIn, initialSavedCount = 0, initialTripCount =
 
   return (
     <header className="sticky top-0 z-40 px-3 pt-3 sm:px-5 sm:pt-4">
-      <div className="relative mx-auto flex h-16 w-full max-w-[1320px] items-center justify-between gap-3 rounded-full border border-border/90 bg-card/92 px-3 shadow-[0_18px_45px_-34px_rgba(24,37,29,.55)] backdrop-blur-xl sm:px-4">
+      <div className="relative mx-auto flex h-16 w-full max-w-[1320px] items-center justify-between gap-3 rounded-full border border-border/90 bg-card px-3 shadow-[0_18px_45px_-34px_rgba(24,37,29,.55)] sm:px-4 lg:bg-card/92 lg:backdrop-blur-xl">
         <Link
           href="/"
           className="shrink-0 rounded-full px-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest"
@@ -290,6 +293,38 @@ export function SiteNavbar({ signedIn, initialSavedCount = 0, initialTripCount =
               </div>
             </div>
           </SheetContent>
+          {!hasMobileActionBar && <nav
+            aria-label="Mobile bottom navigation"
+            className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-border bg-card px-2 pb-[env(safe-area-inset-bottom)] lg:hidden"
+          >
+            {[
+              { href: "/", label: "Home", icon: Home, active: pathname === "/" },
+              { href: "/explore", label: "Explore", icon: Compass, active: isLinkActive(pathname, ["/explore", "/destinations", "/templates"]) },
+              { href: "/my-trips", label: "Trips", icon: Bookmark, active: isLinkActive(pathname, ["/my-trips"]) },
+            ].map(({ href, label, icon: Icon, active }) => (
+              <Link
+                key={href}
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "relative flex min-h-16 flex-col items-center justify-center gap-1 text-[0.7rem] font-medium text-muted-foreground",
+                  active && "text-forest dark:text-lime",
+                )}
+              >
+                {active && <span aria-hidden className="absolute inset-x-1/4 top-0 h-0.5 rounded-b bg-lime" />}
+                <Icon aria-hidden className="size-5" />
+                {label}
+              </Link>
+            ))}
+            <SheetTrigger
+              render={
+                <button type="button" className="flex min-h-16 flex-col items-center justify-center gap-1 text-[0.7rem] font-medium text-muted-foreground">
+                  <UserRound aria-hidden className="size-5" />
+                  Account
+                </button>
+              }
+            />
+          </nav>}
         </Sheet>
       </div>
     </header>

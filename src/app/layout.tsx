@@ -83,7 +83,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} ${kantumruyPro.variable}`}
     >
-      <body className="min-h-dvh bg-background font-sans text-foreground">
+      <body suppressHydrationWarning className="min-h-dvh bg-background font-sans text-foreground">
         <ThemeProvider
           attribute="class"
           defaultTheme="light"

@@ -29,7 +29,7 @@ export function TemplatesHero({ templateCount }: { templateCount: number }) {
         className="pointer-events-none absolute -right-20 top-0 size-72 rounded-full bg-lime/35 blur-3xl"
       />
 
-      <div className="relative mx-auto w-full max-w-[1320px] px-5 pb-16 pt-8 sm:px-8 sm:pb-20 sm:pt-10">
+      <div className="relative mx-auto w-full max-w-[1320px] px-5 pb-12 pt-6 sm:px-8 sm:pb-20 sm:pt-10">
         <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-foreground/70">
           <Link href="/" className="transition-colors hover:text-foreground">
             Home
@@ -38,19 +38,22 @@ export function TemplatesHero({ templateCount }: { templateCount: number }) {
           <span className="text-foreground/75">Templates</span>
         </nav>
 
-        <div className="mt-7 grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8">
+        <div className="mt-5 grid items-center gap-10 sm:mt-7 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8">
           <div className="min-w-0">
             <p className="mb-4 inline-flex items-center gap-2 text-[0.65rem] font-bold uppercase tracking-[0.18em] text-travel-deep">
               <span className="size-1.5 rounded-full bg-lime" aria-hidden />
               The templates atlas
             </p>
 
-            <h1 className="display text-[clamp(2.45rem,5vw,5.2rem)] text-foreground">
+            <h1 className="display text-[2.6rem] text-foreground sm:text-[clamp(2.45rem,5vw,5.2rem)]">
+              <span className="sm:hidden">Find a route.</span>
+              <span className="hidden sm:contents">
               <span className="block">Community</span>
               <span className="block">travel</span>
               <span className="block">templates.</span>
               <span className="block">real trips,</span>
               <span className="block text-outline">your way.</span>
+              </span>
             </h1>
 
             <p className="mt-5 max-w-xl text-sm leading-7 text-foreground/70 sm:text-base sm:leading-8">
@@ -76,7 +79,7 @@ export function TemplatesHero({ templateCount }: { templateCount: number }) {
               </Link>
             </div>
 
-            <div className="mt-6 lg:hidden">
+            <div className="mt-6 hidden sm:block lg:hidden">
               <CountPill count={templateCount} />
             </div>
           </div>
@@ -154,7 +157,7 @@ export function TemplatesHero({ templateCount }: { templateCount: number }) {
           </div>
 
           {/* Compact collage for tablet / phone */}
-          <div className="relative mx-auto mt-2 h-64 w-full max-w-sm lg:hidden">
+          <div className="relative mx-auto mt-2 hidden h-64 w-full max-w-sm sm:block lg:hidden">
             <div
               aria-hidden
               className="absolute left-2 top-4 size-48 rounded-[46%_54%_42%_58%/58%_44%_56%_42%] bg-lavender"

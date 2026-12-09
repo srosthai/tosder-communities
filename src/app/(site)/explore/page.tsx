@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, MapPinned } from "lucide-react";
 import { DestinationFilters } from "@/components/shared/filter-bars";
@@ -65,7 +66,7 @@ export default async function ExplorePage({
           aria-hidden
           className="pointer-events-none absolute -right-20 top-0 size-80 rounded-full bg-lime/40 blur-3xl"
         />
-        <div className="relative mx-auto w-full max-w-[1320px] px-5 pb-16 pt-8 sm:px-8 sm:pb-20 sm:pt-10">
+        <div className="relative mx-auto w-full max-w-[1320px] px-5 pb-12 pt-6 sm:px-8 sm:pb-20 sm:pt-10">
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-foreground/70">
             <Link href="/" className="transition-colors hover:text-foreground">
               Home
@@ -74,21 +75,22 @@ export default async function ExplorePage({
             <span className="text-foreground/75">Explore</span>
           </nav>
 
-          <div className="mt-8 grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
+          <div className="mt-5 grid gap-8 sm:mt-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
             <div>
               <p className="mb-4 inline-flex items-center gap-2 text-[0.65rem] font-bold uppercase tracking-[0.18em] text-travel-deep">
                 <span className="size-1.5 rounded-full bg-lime" aria-hidden />
                 The atlas · Cambodia
               </p>
-              <h1 className="display text-[clamp(3.1rem,6.8vw,6.6rem)] text-foreground">
-                Start with a <span className="text-outline">province.</span>
+              <h1 className="display text-[2.6rem] text-foreground sm:text-[clamp(3.1rem,6.8vw,6.6rem)]">
+                <span className="sm:hidden">Explore Cambodia</span>
+                <span className="hidden sm:inline">Start with a <span className="text-outline">province.</span></span>
               </h1>
               <p className="mt-5 max-w-xl text-sm leading-7 text-foreground/70 sm:text-base sm:leading-8">
                 All 25 provinces, with their real outlines. Pick one, then find a route that passes through it.
               </p>
             </div>
 
-            <div className="flex items-end gap-3 lg:justify-end">
+            <div className="hidden items-end gap-3 sm:flex lg:justify-end">
               <div className="rounded-[1.75rem] bg-lime p-5 text-forest">
                 <p className="display nums text-5xl sm:text-6xl">
                   {String(destinations.length).padStart(2, "0")}
@@ -137,7 +139,23 @@ export default async function ExplorePage({
         </div>
 
         {destinations.length > 0 ? (
-          <div data-explore-grid className="mt-5 grid grid-cols-1 gap-3 sm:auto-rows-[230px] sm:grid-cols-2 sm:gap-4 lg:auto-rows-[260px] lg:grid-cols-4 lg:gap-5">
+          <>
+          <div className="mt-5 divide-y divide-border sm:hidden">
+            {destinations.map((destination) => (
+              <Link key={destination.slug} href={`/destinations/${destination.slug}`} className="flex min-h-28 items-center gap-3 py-3">
+                <span className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-muted">
+                  <Image src={destination.coverImageUrl} alt="" fill sizes="80px" unoptimized={destination.coverImageUrl.startsWith("/api/media/")} className="object-cover" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-xs text-muted-foreground">{destination.category}</span>
+                  <span className="mt-1 block truncate font-heading text-base font-semibold">{destination.name}</span>
+                  <span className="mt-1 block text-xs text-muted-foreground">{destination.province} · {destination.templateCount} routes</span>
+                </span>
+                <ArrowUpRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
+              </Link>
+            ))}
+          </div>
+          <div data-explore-grid className="mt-5 hidden grid-cols-1 gap-3 sm:grid sm:auto-rows-[230px] sm:grid-cols-2 sm:gap-4 lg:auto-rows-[260px] lg:grid-cols-4 lg:gap-5">
             {destinations.map((destination, index) => (
               <DestinationCard
                 key={destination.slug}
@@ -184,6 +202,7 @@ export default async function ExplorePage({
               </span>
             </Link>
           </div>
+          </>
         ) : (
           <div className="mt-5">
             <EmptyState

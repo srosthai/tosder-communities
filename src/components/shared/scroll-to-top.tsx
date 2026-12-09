@@ -35,7 +35,7 @@ export function ScrollToTop() {
       aria-hidden={!visible}
       tabIndex={visible ? 0 : -1}
       className={cn(
-        "fixed bottom-6 right-5 z-40 flex size-11 items-center justify-center rounded-full bg-lime text-forest shadow-[0_16px_35px_-18px_rgba(24,37,29,0.65)] ring-1 ring-forest/10 transition-[opacity,transform,background-color] duration-300 hover:bg-lime-deep focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest sm:right-6",
+        "fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-5 z-40 flex size-11 items-center justify-center rounded-full bg-lime text-forest shadow-[0_16px_35px_-18px_rgba(24,37,29,0.65)] ring-1 ring-forest/10 transition-[opacity,transform,background-color] duration-300 hover:bg-lime-deep focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest sm:right-6 lg:bottom-6",
         visible
           ? "translate-y-0 opacity-100"
           : "pointer-events-none translate-y-2 opacity-0",

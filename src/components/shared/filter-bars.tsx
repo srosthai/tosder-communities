@@ -398,6 +398,7 @@ export function DestinationFilters({
 }) {
   const router = useRouter();
   const [state, setState] = useState(initial);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const apply = (patch: Partial<typeof state>) => {
     const next = { ...state, ...patch };
@@ -419,15 +420,58 @@ export function DestinationFilters({
     ...TRAVEL_CATEGORIES.map((category) => ({ value: category, label: category })),
   ];
 
+  const filterFields = (
+    <>
+      <div className="col-span-2 sm:col-span-1 lg:w-[12rem]">
+        <SearchableSelect
+          value={state.province || "all"}
+          onValueChange={(next) => apply({ province: next === "all" ? "" : next })}
+          options={[
+            { value: "all", label: "All provinces" },
+            ...provinces.map((province) => ({ value: province, label: province })),
+          ]}
+          placeholder="All provinces"
+          searchPlaceholder="Search provinces…"
+          ariaLabel="Filter by province"
+        />
+      </div>
+      <div className="col-span-1 lg:w-[11rem]">
+        <SelectField
+          value={state.category || "all"}
+          onValueChange={(next) => apply({ category: next === "all" ? "" : next })}
+          options={categoryOptions}
+          placeholder="All categories"
+          ariaLabel="Filter by category"
+        />
+      </div>
+      {activeCount > 0 && (
+        <button
+          type="button"
+          onClick={() => {
+            setState({ q: "", province: "", category: "" });
+            router.push("/explore");
+            setFiltersOpen(false);
+          }}
+          className="col-span-1 inline-flex h-11 items-center justify-center gap-1.5 rounded-full border border-border px-4 text-sm font-medium text-muted-foreground transition-colors hover:border-foreground/30 hover:bg-muted hover:text-foreground lg:col-span-2"
+        >
+          <X className="size-4" />
+          Clear
+        </button>
+      )}
+    </>
+  );
+
   return (
-    <div className="rounded-[1.75rem] border border-border bg-card p-3 shadow-card sm:p-4">
-      <FilterIntro count={activeCount} />
+    <div className="rounded-[1.5rem] border border-border bg-card p-3 sm:rounded-[1.75rem] sm:p-4">
+      <div className="hidden sm:block">
+        <FilterIntro count={activeCount} />
+      </div>
       <form
         onSubmit={(event) => {
           event.preventDefault();
           apply({});
         }}
-        className="flex flex-col gap-3"
+        className="flex flex-col gap-2 sm:gap-3"
       >
         <div className="flex gap-2">
           <div className="relative min-w-0 flex-1">
@@ -451,44 +495,41 @@ export function DestinationFilters({
             <span className="hidden text-sm font-semibold sm:inline">Search</span>
           </button>
         </div>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:flex">
-          <div className="col-span-2 sm:col-span-1 lg:w-[12rem]">
-            <SearchableSelect
-              value={state.province || "all"}
-              onValueChange={(next) => apply({ province: next === "all" ? "" : next })}
-              options={[
-                { value: "all", label: "All provinces" },
-                ...provinces.map((province) => ({ value: province, label: province })),
-              ]}
-              placeholder="All provinces"
-              searchPlaceholder="Search provinces…"
-              ariaLabel="Filter by province"
-            />
-          </div>
-          <div className="lg:w-[11rem]">
-            <SelectField
-              value={state.category || "all"}
-              onValueChange={(next) => apply({ category: next === "all" ? "" : next })}
-              options={categoryOptions}
-              placeholder="All categories"
-              ariaLabel="Filter by category"
-            />
-          </div>
+        <div className="hidden grid-cols-2 gap-2 sm:grid sm:grid-cols-3 lg:flex">
+          {filterFields}
+        </div>
+        <button
+          type="button"
+          onClick={() => setFiltersOpen(true)}
+          className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold text-foreground sm:hidden"
+        >
+          <SlidersHorizontal className="size-4" />
+          Filters
           {activeCount > 0 && (
+            <span className="rounded-full bg-lime px-2 py-0.5 text-[0.62rem] font-bold text-forest">
+              {activeCount}
+            </span>
+          )}
+        </button>
+      </form>
+      <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
+        <SheetContent side="bottom" showCloseButton={false} className="max-h-[88dvh] rounded-t-[2rem] border-t-0 bg-card p-0 pb-[env(safe-area-inset-bottom)]">
+          <SheetHeader className="border-b border-border px-5 pb-4 pt-5 text-left">
+            <SheetTitle className="font-heading text-lg text-foreground">Filter places</SheetTitle>
+            <p className="text-sm leading-5 text-muted-foreground">Narrow by province or travel style.</p>
+          </SheetHeader>
+          <div className="overflow-y-auto px-5 py-4">
+            <div className="flex flex-col gap-3">{filterFields}</div>
             <button
               type="button"
-              onClick={() => {
-                setState({ q: "", province: "", category: "" });
-                router.push("/explore");
-              }}
-              className="col-span-2 inline-flex h-11 items-center justify-center gap-1.5 rounded-full border border-border px-4 text-sm font-medium text-muted-foreground transition-colors hover:border-foreground/30 hover:bg-muted hover:text-foreground sm:col-span-1"
+              onClick={() => setFiltersOpen(false)}
+              className="mt-4 inline-flex h-11 w-full items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground"
             >
-              <X className="size-4" />
-              Clear
+              Show destinations
             </button>
-          )}
-        </div>
-      </form>
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

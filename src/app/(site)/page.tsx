@@ -16,6 +16,7 @@ import { PlanByStyle } from "@/components/home/plan-by-style";
 import { RouteIdeas } from "@/components/home/route-ideas";
 import { HomeCta } from "@/components/home/home-cta";
 import { HomeHeroSection } from "@/components/home/home-hero-section";
+import { MobileRoutes } from "@/components/home/mobile-routes";
 import { getCambodiaMapShapes } from "@/lib/geography/project-cambodia";
 import { getViewerId } from "@/lib/auth";
 import {
@@ -40,9 +41,10 @@ const bentoOrder = [
 
 export default async function HomePage() {
   const viewerId = await getViewerId();
-  const [destinations, trending, leaders, stats, provinces, heroProvinces] = await Promise.all([
+  const [destinations, trending, latest, leaders, stats, provinces, heroProvinces] = await Promise.all([
     getDestinations({}),
     getPublishedTemplates({ sort: "trending", limit: 6 }, viewerId),
+    getPublishedTemplates({ sort: "latest", limit: 12 }, viewerId),
     getLeaderboard("monthly", 4),
     getPublicStats(),
     getProvinces(),
@@ -62,6 +64,10 @@ export default async function HomePage() {
 
   const featuredTemplate = trending[0];
   const compactTemplates = trending.slice(1, 4);
+  const popular = trending.slice(0, 4);
+  const popularIds = new Set(popular.map((template) => template.id));
+  const otherRoutes = latest.filter((template) => !popularIds.has(template.id));
+  const suggested = (otherRoutes.length ? otherRoutes : latest).slice(0, 4);
   const createHref = viewerId
     ? "/templates/create"
     : `/sign-in?redirect_url=${encodeURIComponent("/templates/create")}`;
@@ -223,6 +229,9 @@ export default async function HomePage() {
           </HomeHeroSection>
       </HeroMotion>
 
+      <MobileRoutes popular={popular} suggested={suggested} />
+
+      <div className="hidden lg:block">
       <DestinationBento destinations={bento} />
 
       <CommunityTemplates
@@ -237,6 +246,7 @@ export default async function HomePage() {
       <RouteIdeas />
 
       <HomeCta createHref={createHref} signedIn={Boolean(viewerId)} />
+      </div>
     </HomeMotion>
   );
 }

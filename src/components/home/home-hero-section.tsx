@@ -27,7 +27,7 @@ export function HomeHeroSection({
 
   return (
     <>
-      <section className="relative isolate -mt-[4.75rem] overflow-hidden bg-[#f4f7ee] pb-8 pt-28 text-foreground sm:-mt-20 sm:pb-10 sm:pt-32 dark:bg-[#101A15] dark:text-cream">
+      <section className="-mt-[4.75rem] relative isolate overflow-hidden bg-[#f4f7ee] pb-6 pt-24 text-foreground sm:-mt-20 sm:pb-10 sm:pt-32 dark:bg-[#101A15] dark:text-cream">
         <Image
           src="/hero-light.png"
           alt=""
@@ -49,8 +49,12 @@ export function HomeHeroSection({
           className="pointer-events-none absolute inset-y-0 left-0 hidden w-[min(46rem,58%)] bg-gradient-to-r from-white/80 via-white/45 to-transparent lg:block dark:from-[#101A15]/80 dark:via-[#101A15]/35 dark:to-transparent"
         />
         <div className="relative z-10 mx-auto grid w-full max-w-[1320px] gap-8 px-5 sm:px-8 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] lg:items-center lg:gap-6">
-          <div className="order-2 lg:order-1">{children}</div>
+          <div className="order-2 hidden lg:order-1 lg:block">{children}</div>
           <div className="order-1 lg:order-2">
+            <div className="mb-2 lg:hidden">
+              <h1 className="font-heading text-3xl font-bold tracking-[-0.04em]">Explore Cambodia</h1>
+              <p className="mt-1 text-sm text-muted-foreground">Choose a province to discover its routes.</p>
+            </div>
             <HeroCambodiaMap
               shapes={shapes}
               provinces={provinces}
@@ -61,7 +65,7 @@ export function HomeHeroSection({
         </div>
         <div
           data-hero-search
-          className="relative z-20 mx-auto mt-6 w-full max-w-[1240px] px-4 sm:mt-8 sm:px-8"
+          className="relative z-20 mx-auto mt-6 hidden w-full max-w-[1240px] px-4 sm:mt-8 sm:px-8 lg:block"
         >
           <div className="rounded-[1.5rem] border border-white/15 bg-card/80 p-5 shadow-float backdrop-blur-xl sm:p-6">
           <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">

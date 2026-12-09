@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, MapPin, Star, X } from "lucide-react";
+import { ArrowUpRight, ChevronDown, MapPin, Search, Star, X } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -126,6 +126,8 @@ export function HeroCambodiaMap({
 }) {
   const [hovered, setHovered] = useState<string | null>(null);
   const [mobile, setMobile] = useState(false);
+  const [choosing, setChoosing] = useState(false);
+  const [provinceQuery, setProvinceQuery] = useState("");
 
   const bySlug = useMemo(() => new Map(provinces.map((province) => [province.slug, province])), [provinces]);
   const selected = selectedSlug ? bySlug.get(selectedSlug) ?? null : null;
@@ -294,12 +296,66 @@ export function HeroCambodiaMap({
       </div>
 
       <p className="mt-3 text-center text-xs font-medium text-foreground/75 dark:text-cream/75">
-        Click a province on the map to see its details.
+        Select a province on the map to see its details.
       </p>
 
-      <Sheet open={Boolean(selected && mobile)} onOpenChange={(open) => { if (!open) onSelect(null); }}>
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        onClick={() => { setProvinceQuery(""); setChoosing(true); }}
+        className="mx-auto mt-3 flex h-12 w-full max-w-sm items-center gap-3 rounded-xl border border-border bg-card px-4 text-left text-sm font-semibold text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring lg:hidden"
+      >
+        <MapPin aria-hidden className="size-4 text-muted-foreground" />
+        <span className="flex-1">{selected?.name ?? "Choose a province"}</span>
+        <ChevronDown aria-hidden className="size-4 text-muted-foreground" />
+      </button>
+
+      <Sheet open={choosing || Boolean(selected && mobile)} onOpenChange={(open) => {
+        if (!open) { setChoosing(false); setProvinceQuery(""); onSelect(null); }
+      }}>
         <SheetContent side="bottom" showCloseButton={false} className="max-h-[85vh] gap-0 overflow-hidden rounded-t-2xl border-0 p-0 pb-[env(safe-area-inset-bottom)]">
-          {selected && (
+          {choosing ? (
+            <>
+              <SheetHeader className="border-b border-border px-5 pb-4 pt-5 text-left">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <SheetTitle>Choose a province</SheetTitle>
+                    <SheetDescription className="mt-1">Find a place to explore on the map.</SheetDescription>
+                  </div>
+                  <button type="button" onClick={() => setChoosing(false)} aria-label="Close province selector" className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted">
+                    <X aria-hidden className="size-5" />
+                  </button>
+                </div>
+                <div className="relative mt-4">
+                  <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                  <input
+                    type="search"
+                    value={provinceQuery}
+                    onChange={(event) => setProvinceQuery(event.target.value)}
+                    placeholder="Search provinces"
+                    aria-label="Search provinces"
+                    className="h-12 w-full rounded-xl border border-border bg-muted pl-10 pr-4 text-base text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  />
+                </div>
+              </SheetHeader>
+              <div className="min-h-0 overflow-y-auto overscroll-contain px-5 py-2">
+                {provinces.filter((province) => province.name.toLocaleLowerCase().includes(provinceQuery.trim().toLocaleLowerCase())).map((province) => (
+                  <button
+                    key={province.slug}
+                    type="button"
+                    onClick={() => { setChoosing(false); setProvinceQuery(""); onSelect(province.slug); }}
+                    className="flex min-h-12 w-full items-center justify-between gap-3 border-b border-border py-3 text-left text-sm font-medium text-foreground last:border-0 hover:text-travel-deep focus-visible:outline-2 focus-visible:outline-ring"
+                  >
+                    <span>{province.name}</span>
+                    {province.nameKm && <span className="font-khmer text-xs text-muted-foreground">{province.nameKm}</span>}
+                  </button>
+                ))}
+                {!provinces.some((province) => province.name.toLocaleLowerCase().includes(provinceQuery.trim().toLocaleLowerCase())) && (
+                  <p className="py-8 text-center text-sm text-muted-foreground">No provinces found. Try another search.</p>
+                )}
+              </div>
+            </>
+          ) : selected && (
             <>
               <div className="relative h-48 w-full shrink-0 bg-muted">
                 {selected.coverImageUrl ? (
