@@ -19,7 +19,7 @@ import { ActivityStatusPill } from "@/features/trips/activity-status";
 import { cn, pluralize } from "@/lib/utils";
 import { DayStrip } from "./day-strip";
 import { StopMiniCard, StopPreview } from "./stop-preview";
-import { StopThumbnail } from "./stop-thumbnail";
+import { StopThumbnail, stopPhotoUrls } from "./stop-thumbnail";
 import { WorkspaceMap } from "./workspace-map";
 import {
   buildStops,
@@ -332,7 +332,7 @@ export function MapTab({
         {filteredStops.length > 0 ? (
           <div
             ref={carouselContainerRef}
-            className="-mx-1 mt-2 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-1 pb-2"
+            className="no-scrollbar -mx-1 mt-2 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-1 pb-2"
           >
             {filteredStops.map((stop, index) => {
               const active = stop.id === activeSelectedId;
@@ -346,7 +346,7 @@ export function MapTab({
                   aria-pressed={active}
                   onClick={() => onSelectActivity(stop.id)}
                   className={cn(
-                    "flex w-[16rem] shrink-0 snap-start flex-col rounded-xl border bg-card p-2.5 text-left transition-[border-color,box-shadow,background-color] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                    "flex w-[16.5rem] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border bg-card text-left transition-[border-color,box-shadow,background-color] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                     active
                       ? "border-travel/45 ring-2 ring-travel/30 dark:border-lime/45 dark:ring-lime/20"
                       : "border-border hover:border-foreground/20",
@@ -354,17 +354,21 @@ export function MapTab({
                     stop.status === "skipped" && !active && "bg-muted/40",
                   )}
                 >
-                  <div className="flex gap-2.5">
-                    <div className="relative shrink-0">
-                      <StopThumbnail
-                        coverImageUrl={stop.coverImageUrl}
-                        activityType={stop.activityType}
-                        className="size-14"
-                      />
-                      <span
-                        aria-hidden
-                        className={cn(
-                          "absolute -left-1 -top-1 flex size-5 items-center justify-center rounded-full text-[0.55rem] font-bold",
+                  <div className="relative">
+                    <StopThumbnail
+                      coverImageUrl={stopPhotoUrls(stop.coverImageUrl, stop.galleryUrls)[0] ?? null}
+                      activityType={stop.activityType}
+                      className="h-28 w-full rounded-none border-0"
+                    />
+                    {stop.galleryUrls.length > 0 && (
+                      <span className="absolute bottom-2 right-2 rounded-full bg-forest/75 px-2 py-0.5 text-[0.58rem] font-semibold text-cream">
+                        {stopPhotoUrls(stop.coverImageUrl, stop.galleryUrls).length} photos
+                      </span>
+                    )}
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "absolute left-2 top-2 flex size-6 items-center justify-center rounded-full text-[0.62rem] font-bold",
                           stop.status === "completed"
                             ? "bg-success text-success-foreground"
                             : stop.status === "on_trip"
@@ -376,26 +380,25 @@ export function MapTab({
                       >
                         {index + 1}
                       </span>
-                    </div>
-                    <div className="min-w-0">
-                      <p className="truncate text-[0.55rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-                        Day {stop.dayNumber} · Stop {stop.number}
-                      </p>
-                      <p
-                        className={cn(
-                          "mt-0.5 line-clamp-2 text-xs font-semibold leading-4 text-foreground",
-                          stop.status === "skipped" &&
-                            "text-muted-foreground line-through",
-                        )}
-                      >
-                        {stop.title}
-                      </p>
-                      <p className="mt-0.5 truncate text-[0.62rem] text-muted-foreground">
-                        {formatTimeRange(stop.startTime, stop.endTime)}
-                      </p>
-                    </div>
                   </div>
-                  <div className="mt-2 flex items-center justify-between gap-1.5">
+                  <div className="min-w-0 p-3">
+                    <p className="truncate text-[0.55rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                      Day {stop.dayNumber} · Stop {stop.number}
+                    </p>
+                    <p
+                      className={cn(
+                        "mt-0.5 line-clamp-2 text-xs font-semibold leading-4 text-foreground",
+                        stop.status === "skipped" &&
+                          "text-muted-foreground line-through",
+                      )}
+                    >
+                      {stop.title}
+                    </p>
+                    <p className="mt-0.5 truncate text-[0.62rem] text-muted-foreground">
+                      {formatTimeRange(stop.startTime, stop.endTime)}
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-between gap-1.5 px-3 pb-3">
                     <span className="text-[0.64rem] font-semibold text-foreground">
                       {costLabel(stop.estimatedCost, stop.costUnknown)}
                     </span>

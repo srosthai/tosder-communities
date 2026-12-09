@@ -50,7 +50,7 @@ export default async function DestinationPage({
           aria-hidden
           className="pointer-events-none absolute -left-24 top-10 size-72 rounded-full bg-lime/40 blur-3xl"
         />
-        <div className="relative mx-auto w-full max-w-[1320px] px-5 pb-14 pt-8 sm:px-8 sm:pb-20 sm:pt-10">
+        <div className="relative mx-auto w-full max-w-[1320px] px-5 pb-8 pt-4 sm:px-8 sm:pb-20 sm:pt-10">
           <Link
             href="/explore"
             className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground/70 transition-colors hover:text-foreground"
@@ -72,7 +72,7 @@ export default async function DestinationPage({
                 </span>
               </div>
 
-              <h1 className="display mt-5 text-[clamp(2.8rem,6vw,5.8rem)] text-foreground">
+              <h1 className="mt-4 font-heading text-[2.15rem] font-bold leading-[0.98] tracking-[-0.045em] text-foreground sm:mt-5 sm:text-[clamp(2.8rem,6vw,5.8rem)] sm:uppercase sm:leading-[0.86] sm:tracking-[-0.06em]">
                 {destination.name}
               </h1>
               <p className="mt-5 max-w-xl text-sm leading-7 text-foreground/70 sm:text-base sm:leading-8">

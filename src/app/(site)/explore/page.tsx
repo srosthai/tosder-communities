@@ -34,10 +34,14 @@ export default async function ExplorePage({
   const category = parseCategory(
     typeof params.category === "string" ? params.category : undefined,
   );
-  const [destinations, provinces] = await Promise.all([
+  const [destinationRows, provinces] = await Promise.all([
     getDestinations({ search, province, category }),
     getProvinces(),
   ]);
+  const destinations = [...destinationRows].sort((a, b) => {
+    if (b.templateCount !== a.templateCount) return b.templateCount - a.templateCount;
+    return a.name.localeCompare(b.name);
+  });
   const featureFirst = destinations.length >= 5;
   const tileDesktopSpan = featureFirst
     ? (4 - ((destinations.length + 3) % 4)) % 4 || 4
@@ -61,13 +65,13 @@ export default async function ExplorePage({
 
   return (
     <div>
-      <section className="relative overflow-hidden border-b border-border bg-secondary">
+      <section className="relative overflow-hidden bg-background sm:border-b sm:border-border sm:bg-secondary">
         <div
           aria-hidden
-          className="pointer-events-none absolute -right-20 top-0 size-80 rounded-full bg-lime/40 blur-3xl"
+          className="pointer-events-none absolute -right-20 top-0 hidden size-80 rounded-full bg-lime/40 blur-3xl sm:block"
         />
-        <div className="relative mx-auto w-full max-w-[1320px] px-5 pb-12 pt-6 sm:px-8 sm:pb-20 sm:pt-10">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-foreground/70">
+        <div className="relative mx-auto w-full max-w-[1320px] px-5 pb-5 pt-4 sm:px-8 sm:pb-20 sm:pt-10">
+          <nav aria-label="Breadcrumb" className="hidden items-center gap-2 text-xs text-foreground/70 sm:flex">
             <Link href="/" className="transition-colors hover:text-foreground">
               Home
             </Link>
@@ -77,15 +81,16 @@ export default async function ExplorePage({
 
           <div className="mt-5 grid gap-8 sm:mt-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
             <div>
-              <p className="mb-4 inline-flex items-center gap-2 text-[0.65rem] font-bold uppercase tracking-[0.18em] text-travel-deep">
+              <p className="mb-2 inline-flex items-center gap-2 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground sm:mb-4 sm:text-[0.65rem] sm:font-bold sm:tracking-[0.18em] sm:text-travel-deep">
                 <span className="size-1.5 rounded-full bg-lime" aria-hidden />
-                The atlas · Cambodia
+                <span className="sm:hidden">Find your next stop</span>
+                <span className="hidden sm:inline">The atlas · Cambodia</span>
               </p>
-              <h1 className="display text-[2.6rem] text-foreground sm:text-[clamp(3.1rem,6.8vw,6.6rem)]">
-                <span className="sm:hidden">Explore Cambodia</span>
+              <h1 className="font-heading text-[1.85rem] font-bold tracking-[-0.045em] text-foreground sm:text-[clamp(3.1rem,6.8vw,6.6rem)] sm:uppercase sm:leading-[0.86] sm:tracking-[-0.06em]">
+                <span className="sm:hidden">Explore</span>
                 <span className="hidden sm:inline">Start with a <span className="text-outline">province.</span></span>
               </h1>
-              <p className="mt-5 max-w-xl text-sm leading-7 text-foreground/70 sm:text-base sm:leading-8">
+              <p className="mt-3 hidden max-w-xl text-sm leading-7 text-foreground/70 sm:mt-5 sm:block sm:text-base sm:leading-8">
                 All 25 provinces, with their real outlines. Pick one, then find a route that passes through it.
               </p>
             </div>
@@ -111,7 +116,7 @@ export default async function ExplorePage({
       </section>
 
       <div className="mx-auto w-full max-w-[1320px] px-5 pb-20 sm:px-8">
-        <div className="relative z-10 -mt-7">
+        <div className="relative z-10 mt-4 sm:-mt-7">
           <DestinationFilters
             provinces={provinces}
             initial={{ q: search, province, category: category ?? "" }}

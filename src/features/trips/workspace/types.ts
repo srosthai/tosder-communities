@@ -101,6 +101,7 @@ export type WorkspaceStop = {
   destinationProvince: string | null;
   destinationCategory: TravelCategory | null;
   coverImageUrl: string | null;
+  galleryUrls: string[];
   latitude: number | null;
   longitude: number | null;
   mapped: boolean;
@@ -297,6 +298,7 @@ export function buildStops(
         destinationProvince: destination?.province ?? null,
         destinationCategory: destination?.category ?? null,
         coverImageUrl: activity.coverImageUrl || activity.galleryUrls[0] || (destination?.code ? null : destination?.coverImageUrl) || null,
+        galleryUrls: activity.galleryUrls ?? [],
         latitude: mapped ? point.latitude : null,
         longitude: mapped ? point.longitude : null,
         mapped,

@@ -20,14 +20,14 @@ export function TemplateCard({
   return (
     <article
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-[1.75rem] border border-border bg-card transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-foreground/25 hover:shadow-float",
+        "group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-foreground/25 hover:shadow-float sm:rounded-[1.75rem]",
         feature && "lg:grid lg:grid-cols-[1.06fr_0.94fr] lg:items-stretch",
         className,
       )}
     >
       <div
         className={cn(
-          "relative aspect-[4/3] overflow-hidden bg-mist",
+          "relative aspect-[16/10] overflow-hidden bg-mist sm:aspect-[4/3]",
           feature && "lg:aspect-auto lg:h-full lg:min-h-[360px]",
         )}
       >
@@ -66,7 +66,7 @@ export function TemplateCard({
 
       <div
         className={cn(
-          "flex flex-1 flex-col p-5",
+          "flex flex-1 flex-col p-3.5 sm:p-5",
           feature && "justify-center p-6 sm:p-8 lg:p-9",
         )}
       >
@@ -84,11 +84,11 @@ export function TemplateCard({
             <Wallet className="size-3.5 text-travel-deep" />
             {formatCurrency(template.estimatedBudget)}
           </span>
-          <span className="inline-flex items-center gap-1.5">
+          <span className="hidden items-center gap-1.5 sm:inline-flex">
             <Heart className="size-3.5 text-coral" />
             {template.likeCount}
           </span>
-          <span className="inline-flex items-center gap-1.5">
+          <span className="hidden items-center gap-1.5 sm:inline-flex">
             <Users className="size-3.5 text-travel-deep" />
             {template.usageCount} used
           </span>
@@ -106,7 +106,7 @@ export function TemplateCard({
         </h3>
         <p
           className={cn(
-            "mt-2 line-clamp-2 text-[0.82rem] leading-6 text-muted-foreground",
+            "mt-2 hidden text-[0.82rem] leading-6 text-muted-foreground sm:line-clamp-2 sm:block",
             feature && "mt-3 max-w-md text-sm leading-7",
           )}
         >
@@ -115,7 +115,7 @@ export function TemplateCard({
 
         <div
           className={cn(
-            "mt-auto flex items-center justify-between gap-3 pt-5",
+            "mt-auto flex items-center justify-between gap-3 pt-3 sm:pt-5",
             feature && "pt-7",
           )}
         >
@@ -151,6 +151,36 @@ export function TemplateCard({
           </Link>
         </div>
       </div>
+    </article>
+  );
+}
+
+export function TemplateListRow({ template }: { template: TemplateCardData }) {
+  return (
+    <article className="flex items-center gap-3 py-3">
+      <Link href={`/templates/${template.slug}`} aria-label={`Open ${template.title}`} className="relative size-[4.75rem] shrink-0 overflow-hidden rounded-xl bg-muted">
+        <Image
+          src={template.coverImageUrl}
+          alt=""
+          fill
+          sizes="76px"
+          unoptimized={template.coverImageUrl.startsWith("/api/media/")}
+          className="object-cover"
+        />
+      </Link>
+      <div className="min-w-0 flex-1">
+        <Link href={`/templates/${template.slug}`} className="line-clamp-2 font-heading text-[0.95rem] font-semibold leading-snug">
+          {template.title}
+        </Link>
+        <p className="mt-1 truncate text-xs text-muted-foreground">
+          {template.province} · {pluralize(template.durationDays, "day")} · {formatCurrency(template.estimatedBudget)}
+        </p>
+      </div>
+      <SaveTemplateButton
+        templateId={template.id}
+        initialSaved={template.saved}
+        className="!size-10 shrink-0 !rounded-full !px-0"
+      />
     </article>
   );
 }

@@ -3,6 +3,10 @@ import { ActivityIcon } from "@/components/templates/detail/activity-icon";
 import type { ActivityType } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
+export function stopPhotoUrls(coverImageUrl: string | null, galleryUrls: string[] = []) {
+  return [...new Set([coverImageUrl, ...galleryUrls].filter((url): url is string => Boolean(url)))];
+}
+
 export function StopThumbnail({
   coverImageUrl,
   activityType,
@@ -15,7 +19,7 @@ export function StopThumbnail({
   return (
     <div
       className={cn(
-        "relative shrink-0 overflow-hidden rounded-[10px] border border-border bg-muted",
+        "relative shrink-0 overflow-hidden rounded-xl border border-border bg-muted",
         className,
       )}
     >
@@ -24,8 +28,9 @@ export function StopThumbnail({
           src={coverImageUrl}
           alt=""
           fill
-          sizes="(max-width: 640px) 72px, 96px"
-          className="object-cover"
+          sizes="(max-width: 640px) 280px, 320px"
+          unoptimized={coverImageUrl.startsWith("/api/media/")}
+          className="object-cover object-center"
         />
       ) : (
         <span className="flex h-full w-full items-center justify-center bg-accent text-accent-foreground">

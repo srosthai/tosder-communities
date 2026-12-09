@@ -15,7 +15,8 @@ import { TravelSteps } from "@/components/home/travel-steps";
 import { PlanByStyle } from "@/components/home/plan-by-style";
 import { RouteIdeas } from "@/components/home/route-ideas";
 import { HomeCta } from "@/components/home/home-cta";
-import { HomeHeroSection } from "@/components/home/home-hero-section";
+import { HomeHeroSection, MobileProvinceMap } from "@/components/home/home-hero-section";
+import { MobileAppHome } from "@/components/home/mobile-app-home";
 import { MobileRoutes } from "@/components/home/mobile-routes";
 import { getCambodiaMapShapes } from "@/lib/geography/project-cambodia";
 import { getViewerId } from "@/lib/auth";
@@ -80,8 +81,20 @@ export default async function HomePage() {
           travelerCount === 1 ? "traveler" : "travelers"
         } exploring with TosDer`;
 
+  const savedHref = viewerId
+    ? "/my-trips?tab=saved"
+    : `/sign-in?redirect_url=${encodeURIComponent("/my-trips?tab=saved")}`;
+
   return (
     <HomeMotion>
+      <MobileAppHome
+        featured={featuredTemplate}
+        destinations={bento}
+        provinces={heroProvinces}
+        createHref={createHref}
+        savedHref={savedHref}
+      />
+      <div className="hidden lg:block">
       <HeroMotion>
         <HomeHeroSection shapes={mapShapes} provinces={heroProvinces} searchProvinces={provinces}>
             <div className="relative z-10 max-w-[40rem]">
@@ -228,7 +241,9 @@ export default async function HomePage() {
             </div>
           </HomeHeroSection>
       </HeroMotion>
+      </div>
 
+      <MobileProvinceMap shapes={mapShapes} provinces={heroProvinces} />
       <MobileRoutes popular={popular} suggested={suggested} />
 
       <div className="hidden lg:block">

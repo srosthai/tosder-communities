@@ -28,7 +28,7 @@ import {
 import { cn } from "@/lib/utils";
 import type { ActivityState } from "./types";
 import { costLabel, formatTimeRange } from "./types";
-import { StopThumbnail } from "./stop-thumbnail";
+import { StopThumbnail, stopPhotoUrls } from "./stop-thumbnail";
 
 export function ActivityCard({
   activity,
@@ -65,6 +65,7 @@ export function ActivityCard({
   onMoveToDay: (dayId: string) => void;
   onRemove: () => void;
 }) {
+  const photos = stopPhotoUrls(coverImageUrl, activity.galleryUrls);
   const completed = activity.status === "completed";
   const skipped = activity.status === "skipped";
   const onTrip = activity.status === "on_trip";
@@ -94,10 +95,15 @@ export function ActivityCard({
           className="relative shrink-0 rounded-[10px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           <StopThumbnail
-            coverImageUrl={coverImageUrl}
+            coverImageUrl={photos[0] ?? null}
             activityType={activity.activityType}
-            className="size-[4.25rem] sm:size-20"
+            className="size-20 rounded-xl sm:size-24"
           />
+          {photos.length > 1 && (
+            <span className="absolute bottom-1 right-1 rounded-full bg-forest/75 px-1.5 py-0.5 text-[0.55rem] font-semibold text-cream">
+              {photos.length}
+            </span>
+          )}
           <span
             aria-hidden
             className={cn(

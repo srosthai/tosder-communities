@@ -26,7 +26,7 @@ export async function SiteFooter({ settings }: { settings: SiteSettings }) {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="footer-shell on-dark mt-auto bg-[#103122] text-cream dark:bg-[#011509]">
+    <footer className="footer-shell on-dark mt-auto hidden bg-[#103122] text-cream lg:block dark:bg-[#011509]">
       <FooterLandscape />
 
       <div className="flex items-center justify-center gap-2 border-t border-cream/10 bg-[#103122] px-4 py-2 text-[0.62rem] font-medium text-cream/70 dark:bg-[#011509] sm:hidden">

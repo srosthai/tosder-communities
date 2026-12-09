@@ -19,18 +19,18 @@ function CountPill({ count }: { count: number }) {
 
 export function TemplatesHero({ templateCount }: { templateCount: number }) {
   return (
-    <section className="relative overflow-hidden border-b border-border bg-secondary">
+    <section className="relative overflow-hidden bg-background sm:border-b sm:border-border sm:bg-secondary">
       <div
         aria-hidden
-        className="pointer-events-none absolute -left-28 bottom-0 size-80 rounded-full bg-lavender/40 blur-3xl"
+        className="pointer-events-none absolute -left-28 bottom-0 hidden size-80 rounded-full bg-lavender/40 blur-3xl sm:block"
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute -right-20 top-0 size-72 rounded-full bg-lime/35 blur-3xl"
+        className="pointer-events-none absolute -right-20 top-0 hidden size-72 rounded-full bg-lime/35 blur-3xl sm:block"
       />
 
-      <div className="relative mx-auto w-full max-w-[1320px] px-5 pb-12 pt-6 sm:px-8 sm:pb-20 sm:pt-10">
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-foreground/70">
+      <div className="relative mx-auto w-full max-w-[1320px] px-5 pb-6 pt-4 sm:px-8 sm:pb-20 sm:pt-10">
+        <nav aria-label="Breadcrumb" className="hidden items-center gap-2 text-xs text-foreground/70 sm:flex">
           <Link href="/" className="transition-colors hover:text-foreground">
             Home
           </Link>
@@ -45,7 +45,7 @@ export function TemplatesHero({ templateCount }: { templateCount: number }) {
               The templates atlas
             </p>
 
-            <h1 className="display text-[2.6rem] text-foreground sm:text-[clamp(2.45rem,5vw,5.2rem)]">
+            <h1 className="font-heading text-[1.85rem] font-bold tracking-[-0.045em] text-foreground sm:text-[clamp(2.45rem,5vw,5.2rem)] sm:uppercase sm:leading-[0.86] sm:tracking-[-0.06em]">
               <span className="sm:hidden">Find a route.</span>
               <span className="hidden sm:contents">
               <span className="block">Community</span>
@@ -56,7 +56,7 @@ export function TemplatesHero({ templateCount }: { templateCount: number }) {
               </span>
             </h1>
 
-            <p className="mt-5 max-w-xl text-sm leading-7 text-foreground/70 sm:text-base sm:leading-8">
+            <p className="mt-3 hidden max-w-xl text-sm leading-7 text-foreground/70 sm:mt-5 sm:block sm:text-base sm:leading-8">
               Community-built itineraries with real days, budgets, and stops.
               Discover routes from fellow travelers, then copy, customize, and make
               them yours.

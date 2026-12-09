@@ -7,7 +7,7 @@ import {
   MapPinned,
   Plus,
 } from "lucide-react";
-import { TemplateCard } from "@/components/shared/cards";
+import { TemplateCard, TemplateListRow } from "@/components/shared/cards";
 import { EmptyState } from "@/components/shared/ui";
 import { TripCard } from "@/features/trips/trip-card";
 import { requireProfile } from "@/lib/auth";
@@ -46,11 +46,12 @@ export default async function MyTripsPage({
   ]);
 
   const tabs = [
-    { value: "trips" as const, label: "My Trips", icon: MapPinned, count: trips.length },
-    { value: "saved" as const, label: "Saved Templates", icon: Bookmark, count: saved.length },
+    { value: "trips" as const, label: "My Trips", short: "Trips", icon: MapPinned, count: trips.length },
+    { value: "saved" as const, label: "Saved", short: "Saved", icon: Bookmark, count: saved.length },
     {
       value: "my-templates" as const,
       label: "My Templates",
+      short: "Mine",
       icon: FileText,
       count: templates.length,
     },
@@ -58,18 +59,21 @@ export default async function MyTripsPage({
 
   return (
     <div className="mx-auto w-full max-w-[1280px] px-5 pb-20 pt-6 sm:px-8 sm:pt-12">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex items-end justify-between gap-3 sm:items-end">
         <div>
-          <p className="text-sm font-semibold text-travel-deep">Your travel space</p>
-          <h1 className="mt-2 text-[clamp(2.1rem,4vw,3.2rem)] font-bold leading-[1.02] tracking-[-0.05em] text-navy">
-            My Trips
+          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground sm:text-sm sm:normal-case sm:tracking-normal sm:text-travel-deep">Your next adventure</p>
+          <h1 className="mt-1 font-heading text-[1.7rem] font-bold tracking-[-0.04em] text-foreground sm:mt-2 sm:text-[clamp(2.1rem,4vw,3.2rem)] sm:leading-[1.02] sm:tracking-[-0.05em]">
+            My trips
           </h1>
-          <p className="mt-3 max-w-xl text-sm leading-6 text-slate">
+          <p className="mt-3 hidden max-w-xl text-sm leading-6 text-slate sm:block">
             Personal copies you can edit, routes you saved for later, and
             templates you publish for the community.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <Link href="/templates/create" aria-label="Create template" className="grid size-10 place-items-center rounded-full border border-border bg-card sm:hidden">
+          <Plus aria-hidden className="size-4" />
+        </Link>
+        <div className="hidden flex-wrap gap-2 sm:flex">
           <Link
             href="/dashboard"
             className="inline-flex h-11 items-center rounded-lg border border-line bg-card px-4 text-sm font-medium text-slate transition-colors hover:text-navy"
@@ -86,7 +90,7 @@ export default async function MyTripsPage({
         </div>
       </div>
 
-      <nav aria-label="Trip sections" className="mt-6 flex gap-1 overflow-x-auto rounded-xl bg-muted p-1 sm:mt-8 sm:rounded-none sm:border-b sm:border-line sm:bg-transparent sm:p-0">
+      <nav aria-label="Trip sections" className="no-scrollbar mt-4 grid grid-cols-3 gap-1 rounded-xl bg-muted p-1 sm:mt-8 sm:flex sm:overflow-x-auto sm:rounded-none sm:border-b sm:border-line sm:bg-transparent sm:p-0">
         {tabs.map((item) => (
           <Link
             key={item.value}
@@ -94,12 +98,13 @@ export default async function MyTripsPage({
             aria-current={tab === item.value ? "page" : undefined}
             className={
               tab === item.value
-                ? "relative inline-flex h-11 shrink-0 items-center gap-2 rounded-lg bg-card px-3 text-sm font-semibold text-navy sm:rounded-none sm:bg-transparent sm:after:absolute sm:after:inset-x-2 sm:after:bottom-0 sm:after:h-0.5 sm:after:rounded-full sm:after:bg-travel"
-                : "inline-flex h-11 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-medium text-slate transition-colors hover:text-navy"
+                ? "relative inline-flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg bg-card px-2 text-[0.72rem] font-semibold text-foreground sm:justify-start sm:gap-2 sm:rounded-none sm:bg-transparent sm:px-3 sm:text-sm sm:text-navy sm:after:absolute sm:after:inset-x-2 sm:after:bottom-0 sm:after:h-0.5 sm:after:rounded-full sm:after:bg-travel"
+                : "inline-flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 text-[0.72rem] font-medium text-muted-foreground sm:justify-start sm:gap-2 sm:px-3 sm:text-sm sm:text-slate"
             }
           >
-            <item.icon className="size-4" />
-            {item.label}
+            <item.icon className="hidden size-4 sm:block" />
+            <span className="truncate sm:hidden">{item.short}</span>
+            <span className="hidden sm:inline">{item.label}</span>
             <span className="nums rounded bg-mist px-1.5 py-0.5 text-[0.62rem] text-slate">
               {item.count}
             </span>
@@ -138,10 +143,17 @@ export default async function MyTripsPage({
 
         {tab === "saved" &&
           (saved.length > 0 ? (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {saved.map((template) => (
-                <TemplateCard key={template.id} template={template} />
-              ))}
+            <div>
+              <div className="divide-y divide-border sm:hidden">
+                {saved.map((template) => (
+                  <TemplateListRow key={template.id} template={template} />
+                ))}
+              </div>
+              <div className="hidden gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-3">
+                {saved.map((template) => (
+                  <TemplateCard key={template.id} template={template} />
+                ))}
+              </div>
             </div>
           ) : (
             <EmptyState

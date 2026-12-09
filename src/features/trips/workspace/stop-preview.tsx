@@ -11,12 +11,38 @@ import {
 import { ActivityStatusPill } from "@/features/trips/activity-status";
 import { googleMapsDirectionsUrl } from "@/lib/geo";
 import { cn } from "@/lib/utils";
-import { StopThumbnail } from "./stop-thumbnail";
+import Image from "next/image";
+import { StopThumbnail, stopPhotoUrls } from "./stop-thumbnail";
 import {
   costLabel,
   formatTimeRange,
   type WorkspaceStop,
 } from "./types";
+
+function StopGallery({ stop }: { stop: WorkspaceStop }) {
+  const photos = stopPhotoUrls(stop.coverImageUrl, stop.galleryUrls);
+  if (photos.length === 0) return null;
+
+  return (
+    <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+      {photos.map((src, index) => (
+        <div key={src} className="relative h-28 w-40 shrink-0 overflow-hidden rounded-xl bg-muted">
+          <Image
+            src={src}
+            alt=""
+            fill
+            sizes="160px"
+            unoptimized={src.startsWith("/api/media/")}
+            className="object-cover object-center"
+          />
+          <span className="absolute bottom-1.5 right-1.5 rounded-full bg-forest/70 px-1.5 py-0.5 text-[0.58rem] font-semibold text-cream">
+            {index + 1}/{photos.length}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 function DirectionsLink({
   stop,
@@ -81,9 +107,9 @@ export function StopMiniCard({
   return (
     <div className={cn("flex min-w-0 items-center gap-2.5", className)}>
       <StopThumbnail
-        coverImageUrl={stop.coverImageUrl}
+        coverImageUrl={stopPhotoUrls(stop.coverImageUrl, stop.galleryUrls)[0] ?? null}
         activityType={stop.activityType}
-        className="size-11 rounded-lg"
+        className="size-14 rounded-xl"
       />
       <div className="min-w-0">
         <p className="text-[0.58rem] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
@@ -114,12 +140,15 @@ export function StopPreview({
 }) {
   return (
     <div className={cn("min-w-0", className)}>
-      <div className="flex gap-3">
-        <StopThumbnail
-          coverImageUrl={stop.coverImageUrl}
-          activityType={stop.activityType}
-          className="size-20 rounded-xl sm:size-24"
-        />
+      <StopGallery stop={stop} />
+      <div className="mt-3 flex gap-3">
+        {stopPhotoUrls(stop.coverImageUrl, stop.galleryUrls).length === 0 && (
+          <StopThumbnail
+            coverImageUrl={null}
+            activityType={stop.activityType}
+            className="size-16 rounded-xl sm:size-20"
+          />
+        )}
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
             <p className="text-[0.6rem] font-semibold uppercase tracking-[0.11em] text-travel-deep">

@@ -65,14 +65,14 @@ export function TripCard({
   }
 
   return (
-    <article className="flex flex-col rounded-xl border border-line bg-card p-5">
+    <article className="flex flex-col rounded-2xl border border-border bg-card p-3.5 sm:rounded-xl sm:p-5">
       <div className="flex items-start justify-between gap-3">
-        <span className="flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+        <span className="flex size-9 items-center justify-center rounded-full bg-muted text-foreground">
           <Route className="size-4" />
         </span>
-        <span className="text-xs text-slate">{formatDate(trip.updatedAt)}</span>
+        <span className="text-xs text-muted-foreground">{formatDate(trip.updatedAt)}</span>
       </div>
-      <h2 className="mt-4 line-clamp-2 text-base font-semibold leading-5 text-navy">
+      <h2 className="mt-3 line-clamp-2 font-heading text-base font-semibold leading-snug text-foreground">
         <Link href={`/my-trips/${trip.id}`} className="hover:text-travel-deep">
           {trip.title}
         </Link>

@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Bookmark, Compass, Home, Menu, Plus, UserRound } from "lucide-react";
+import { useClerk, useUser } from "@clerk/nextjs";
+import { ArrowUpRight, Award, Bookmark, Camera, ChevronRight, Compass, Home, LayoutDashboard, LogOut, Plus, Route, UserRound } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { initials } from "@/lib/utils";
 import { UserMenu } from "@/components/layout/user-menu";
 import { Wordmark } from "@/components/brand/tosder-mark";
 import { ThemeSwitcher } from "@/components/theme/theme-switcher";
-import { GlobalSearch, GlobalSearchButton } from "@/components/search/global-search";
-import { Button } from "@/components/ui/button";
+import { GlobalSearch } from "@/components/search/global-search";
 import {
   Sheet,
   SheetContent,
@@ -23,6 +25,50 @@ const links = [
   { href: "/templates", label: "Templates", match: ["/templates"] },
   { href: "/leaderboard", label: "Community", match: ["/leaderboard", "/creators"] },
 ];
+
+function ProfileRow({
+  href,
+  icon: Icon,
+  label,
+  value,
+  onClick,
+}: {
+  href: string;
+  icon: typeof Route;
+  label: string;
+  value?: string;
+  onClick: () => void;
+}) {
+  return (
+    <Link href={href} onClick={onClick} className="flex min-h-12 items-center gap-3 border-b border-border px-3 last:border-b-0">
+      <span className="grid size-9 place-items-center rounded-full bg-muted">
+        <Icon aria-hidden className="size-4" />
+      </span>
+      <span className="flex-1 text-sm font-semibold">{label}</span>
+      {value ? <span className="text-xs font-medium text-muted-foreground">{value}</span> : null}
+      <ChevronRight aria-hidden className="size-4 text-muted-foreground" />
+    </Link>
+  );
+}
+
+function DockIcon({
+  icon: Icon,
+  active,
+}: {
+  icon: typeof Home;
+  active: boolean;
+}) {
+  return (
+    <span
+      className={cn(
+        "grid size-7 place-items-center rounded-full",
+        active && "bg-lime text-forest",
+      )}
+    >
+      <Icon aria-hidden strokeWidth={1} className="size-[18px]" />
+    </span>
+  );
+}
 
 function isLinkActive(pathname: string, match: string[]) {
   return match.some((href) => pathname === href || pathname.startsWith(`${href}/`));
@@ -53,6 +99,8 @@ export function SiteNavbar({ signedIn, initialSavedCount = 0, initialTripCount =
   const [savedCount, setSavedCount] = useState(initialSavedCount);
   const [tripCount, setTripCount] = useState(initialTripCount);
   const pathname = usePathname();
+  const { user } = useUser();
+  const { signOut } = useClerk();
   const hasMobileActionBar =
     /^\/templates\/[^/]+(?:\/edit)?\/?$/.test(pathname) ||
     /^\/my-trips\/[^/]+\/?$/.test(pathname);
@@ -90,14 +138,16 @@ export function SiteNavbar({ signedIn, initialSavedCount = 0, initialTripCount =
   }, [signedIn]);
 
   return (
-    <header className="sticky top-0 z-40 px-3 pt-3 sm:px-5 sm:pt-4">
-      <div className="relative mx-auto flex h-16 w-full max-w-[1320px] items-center justify-between gap-3 rounded-full border border-border/90 bg-card px-3 shadow-[0_18px_45px_-34px_rgba(24,37,29,.55)] sm:px-4 lg:bg-card/92 lg:backdrop-blur-xl">
+    <>
+    <header className="sticky top-0 z-40 border-b border-border/80 bg-background lg:border-0 lg:bg-transparent lg:px-3 lg:pt-4">
+      <div className="relative mx-auto flex h-14 w-full max-w-[1320px] items-center justify-between gap-3 px-4 lg:h-16 lg:rounded-full lg:border lg:border-border/90 lg:bg-card/92 lg:px-4 lg:shadow-[0_18px_45px_-34px_rgba(24,37,29,.55)] lg:backdrop-blur-xl">
         <Link
           href="/"
           className="shrink-0 rounded-full px-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest"
           aria-label="TosDer home"
         >
-          <Wordmark priority height={38} adaptive />
+          <Wordmark priority height={32} className="lg:hidden" adaptive />
+          <Wordmark priority height={38} className="hidden lg:inline-flex" adaptive />
         </Link>
 
         <nav
@@ -152,145 +202,108 @@ export function SiteNavbar({ signedIn, initialSavedCount = 0, initialTripCount =
           )}
         </div>
 
+        <div className="flex items-center gap-2 lg:hidden">
+          <ThemeSwitcher variant="icon" />
+          {signedIn ? (
+            <UserMenu compact savedCount={savedCount} tripCount={tripCount} />
+          ) : (
+            <Link
+              href="/sign-in"
+              aria-label="Sign in"
+              className="grid size-10 place-items-center rounded-full border border-border bg-card text-foreground shadow-sm"
+            >
+              <UserRound aria-hidden className="size-4" />
+            </Link>
+          )}
+        </div>
+
+      </div>
+    </header>
         <Sheet open={open} onOpenChange={setOpen}>
-          <SheetTrigger
-            render={
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Open menu"
-                className="size-10 rounded-full text-foreground hover:bg-muted lg:hidden"
-              >
-                <Menu className="size-5" />
-              </Button>
-            }
-          />
           <SheetContent
-            side="right"
-            className="w-[min(92vw,400px)] border-l-0 bg-card p-0"
+            side="bottom"
+            showCloseButton={false}
+            className="max-h-[88vh] gap-0 overflow-hidden rounded-t-[1.6rem] border-0 bg-background p-0 pb-[env(safe-area-inset-bottom)]"
           >
-            <SheetHeader className="border-b border-border px-5 py-5">
-              <SheetTitle className="text-left">
-                <Wordmark height={36} adaptive />
-              </SheetTitle>
+            <SheetHeader className="sr-only">
+              <SheetTitle>Profile</SheetTitle>
             </SheetHeader>
-            <div className="flex flex-1 flex-col overflow-y-auto px-5 pb-6">
-              <nav className="flex flex-col gap-1.5 py-5" aria-label="Mobile navigation">
-                {links.map((link, index) => {
-                  const active = isLinkActive(pathname, link.match);
-                  return (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      onClick={() => setOpen(false)}
-                      aria-current={active ? "page" : undefined}
-                      className={cn(
-                        "flex h-14 items-center justify-between rounded-2xl px-4 font-heading text-lg font-semibold uppercase tracking-[-0.03em] transition-colors",
-                        active
-                          ? "bg-primary text-primary-foreground"
-                          : "text-foreground hover:bg-muted",
-                      )}
-                    >
-                      <span>{link.label}</span>
-                      <span
-                        className={cn(
-                          "font-heading text-[0.65rem] tracking-[0.14em]",
-                          active
-                            ? "text-primary-foreground/70"
-                            : "text-foreground/70",
-                        )}
-                      >
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                    </Link>
-                  );
-                })}
-                {signedIn && (
-                  <>
-                    <Link
-                      href="/my-trips"
-                      onClick={() => setOpen(false)}
-                      className="flex h-14 items-center justify-between rounded-2xl px-4 font-heading text-lg font-semibold uppercase tracking-[-0.03em] text-foreground transition-colors hover:bg-muted"
-                    >
-                      My trips
-                      <span className="font-heading text-[0.65rem] tracking-[0.14em] text-foreground/70">
-                        04
-                      </span>
-                    </Link>
-                    <Link
-                      href="/my-trips?tab=saved"
-                      onClick={() => setOpen(false)}
-                      className="flex h-14 items-center justify-between rounded-2xl px-4 font-heading text-lg font-semibold uppercase tracking-[-0.03em] text-foreground transition-colors hover:bg-muted"
-                    >
-                      Saved
-                      <span className="flex items-center gap-2 text-sm" aria-label={`${savedCount} saved templates`}>
-                        {savedCount > 0 && <span className="rounded-full bg-forest px-2 py-1 text-xs font-semibold text-lime">{savedCount > 99 ? "99+" : savedCount}</span>}
-                        <Bookmark className="size-4 text-foreground/70" />
-                      </span>
-                    </Link>
-                    <Link
-                      href="/dashboard"
-                      onClick={() => setOpen(false)}
-                      className="flex h-14 items-center justify-between rounded-2xl px-4 font-heading text-lg font-semibold uppercase tracking-[-0.03em] text-foreground transition-colors hover:bg-muted"
-                    >
-                      Dashboard
-                      <span className="font-heading text-[0.65rem] tracking-[0.14em] text-foreground/70">
-                        05
-                      </span>
-                    </Link>
-                  </>
-                )}
-              </nav>
-
-              <div className="mt-2 flex flex-col gap-2.5">
-                <GlobalSearchButton onClick={() => setOpen(false)} />
-                {signedIn ? (
-                  <>
-                    <Link
-                      href="/templates/create"
-                      onClick={() => setOpen(false)}
-                      className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary text-sm font-semibold text-primary-foreground"
-                    >
-                      <Plus className="size-4" />
-                      Create a template
-                    </Link>
-                    <div className="flex items-center justify-between gap-3 rounded-2xl bg-muted px-4 py-3">
-                      <div className="flex items-center gap-3">
-                        <UserMenu savedCount={savedCount} tripCount={tripCount} />
-                        <span className="text-sm text-muted-foreground">Your account</span>
-                      </div>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <Link
-                      href="/sign-up"
-                      onClick={() => setOpen(false)}
-                      className="inline-flex h-11 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground"
-                    >
-                      Join TosDer
-                    </Link>
-                    <Link
-                      href="/sign-in"
-                      onClick={() => setOpen(false)}
-                      className="inline-flex h-11 items-center justify-center rounded-full border border-border bg-card text-sm font-semibold text-foreground"
-                    >
-                      Sign in
-                    </Link>
-                  </>
-                )}
-                <div className="flex items-center justify-between rounded-2xl border border-border bg-card px-4 py-2">
-                  <span className="text-sm font-medium text-foreground">Dark mode</span>
-                  <ThemeSwitcher />
+            <div className="overflow-y-auto px-4 pb-6 pt-3">
+              <div aria-hidden className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-border" />
+              <div className="mb-4 flex items-center justify-between">
+                <div>
+                  <p className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Your space</p>
+                  <p className="mt-1 font-heading text-2xl font-bold tracking-[-0.04em]">Profile</p>
                 </div>
+                <button type="button" onClick={() => setOpen(false)} className="grid size-10 place-items-center rounded-full border border-border bg-card" aria-label="Close profile">
+                  <span aria-hidden className="text-lg leading-none">×</span>
+                </button>
               </div>
 
-              <div className="mt-auto pt-8">
-                <p className="font-khmer text-sm text-foreground/70">រីករាយក្នុងការធ្វើដំណើរកំសាន្ត</p>
-                <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                  Real places. Real people. Endless adventures.
-                </p>
+              {signedIn ? (
+                <div className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3">
+                  <Avatar className="size-12 border border-border">
+                    <AvatarImage src={user?.imageUrl} alt="" />
+                    <AvatarFallback className="bg-lime font-bold text-forest">{initials(user?.fullName || user?.firstName || "TosDer traveler")}</AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-heading text-base font-semibold">{user?.fullName || user?.firstName || "TosDer traveler"}</p>
+                    <p className="truncate text-xs text-muted-foreground">{user?.primaryEmailAddress?.emailAddress}</p>
+                  </div>
+                </div>
+              ) : (
+                <div className="rounded-2xl border border-border bg-card p-4">
+                  <p className="font-heading text-base font-semibold">Sign in to save routes</p>
+                  <p className="mt-1 text-sm text-muted-foreground">Trips, saves, and your creator space stay with your account.</p>
+                  <div className="mt-3 flex gap-2">
+                    <Link href="/sign-in" onClick={() => setOpen(false)} className="inline-flex h-10 flex-1 items-center justify-center rounded-full bg-forest text-sm font-semibold text-cream">Sign in</Link>
+                    <Link href="/sign-up" onClick={() => setOpen(false)} className="inline-flex h-10 flex-1 items-center justify-center rounded-full border border-border text-sm font-semibold">Join</Link>
+                  </div>
+                </div>
+              )}
+
+              {signedIn && (
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  <Link href="/my-trips" onClick={() => setOpen(false)} className="rounded-2xl bg-muted px-3 py-3">
+                    <strong className="block font-heading text-xl">{tripCount}</strong>
+                    <span className="text-xs text-muted-foreground">Trips</span>
+                  </Link>
+                  <Link href="/my-trips?tab=saved" onClick={() => setOpen(false)} className="rounded-2xl bg-muted px-3 py-3">
+                    <strong className="block font-heading text-xl">{savedCount}</strong>
+                    <span className="text-xs text-muted-foreground">Saved</span>
+                  </Link>
+                </div>
+              )}
+
+              <div className="mt-4 overflow-hidden rounded-2xl border border-border bg-card">
+                <ProfileRow href="/templates" icon={Route} label="Templates" onClick={() => setOpen(false)} />
+                <ProfileRow href="/leaderboard" icon={Award} label="Community" onClick={() => setOpen(false)} />
+                <ProfileRow href="/my-trips?tab=saved" icon={Bookmark} label="Saved routes" value={signedIn ? String(savedCount) : undefined} onClick={() => setOpen(false)} />
+                {signedIn && <ProfileRow href="/dashboard" icon={LayoutDashboard} label="Creator dashboard" onClick={() => setOpen(false)} />}
+                <ProfileRow href="/credits" icon={Camera} label="Photo credits" onClick={() => setOpen(false)} />
               </div>
+
+              <div className="mt-3 flex min-h-12 items-center gap-3 rounded-2xl border border-border bg-card px-3">
+                <span className="grid size-9 place-items-center rounded-full bg-muted"><UserRound aria-hidden className="size-4" /></span>
+                <span className="flex-1 text-sm font-semibold">Dark mode</span>
+                <ThemeSwitcher />
+              </div>
+
+              {signedIn ? (
+                <button
+                  type="button"
+                  onClick={() => signOut({ redirectUrl: "/" })}
+                  className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-border text-sm font-semibold text-foreground"
+                >
+                  <LogOut aria-hidden className="size-4" />
+                  Sign out
+                </button>
+              ) : null}
+              {user?.publicMetadata?.role === "admin" && (
+                <Link href="/admin" onClick={() => setOpen(false)} className="mt-2 flex min-h-11 items-center justify-center text-sm font-semibold text-muted-foreground">
+                  Admin portal
+                </Link>
+              )}
             </div>
           </SheetContent>
           {!hasMobileActionBar && <nav
@@ -312,7 +325,7 @@ export function SiteNavbar({ signedIn, initialSavedCount = 0, initialTripCount =
                 )}
               >
                 {active && <span aria-hidden className="absolute inset-x-1/4 top-0 h-0.5 rounded-b bg-lime" />}
-                <Icon aria-hidden className="size-5" />
+                <DockIcon icon={Icon} active={active} />
                 {label}
               </Link>
             ))}
@@ -322,20 +335,22 @@ export function SiteNavbar({ signedIn, initialSavedCount = 0, initialTripCount =
                   type="button"
                   className={cn(
                     "relative flex min-h-16 flex-col items-center justify-center gap-1 text-[0.7rem] font-medium text-muted-foreground",
-                    isLinkActive(pathname, ["/dashboard", "/leaderboard", "/creators", "/credits"]) && "text-forest dark:text-lime",
+                    (open || isLinkActive(pathname, ["/dashboard", "/leaderboard", "/creators", "/credits"])) && "text-forest dark:text-lime",
                   )}
                 >
-                  {isLinkActive(pathname, ["/dashboard", "/leaderboard", "/creators", "/credits"]) && (
+                  {(open || isLinkActive(pathname, ["/dashboard", "/leaderboard", "/creators", "/credits"])) && (
                     <span aria-hidden className="absolute inset-x-1/4 top-0 h-0.5 rounded-b bg-lime" />
                   )}
-                  <UserRound aria-hidden className="size-5" />
-                  Account
+                  <DockIcon
+                    icon={UserRound}
+                    active={open || isLinkActive(pathname, ["/dashboard", "/leaderboard", "/creators", "/credits"])}
+                  />
+                  Profile
                 </button>
               }
             />
           </nav>}
         </Sheet>
-      </div>
-    </header>
+    </>
   );
 }

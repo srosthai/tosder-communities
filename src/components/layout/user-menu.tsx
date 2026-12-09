@@ -24,7 +24,17 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn, initials } from "@/lib/utils";
 
-export function UserMenu({ admin = false, savedCount, tripCount }: { admin?: boolean; savedCount?: number; tripCount?: number }) {
+export function UserMenu({
+  admin = false,
+  compact = false,
+  savedCount,
+  tripCount,
+}: {
+  admin?: boolean;
+  compact?: boolean;
+  savedCount?: number;
+  tripCount?: number;
+}) {
   const { user } = useUser();
   const { signOut } = useClerk();
   const name = user?.fullName || user?.firstName || "TosDer traveler";
@@ -34,15 +44,20 @@ export function UserMenu({ admin = false, savedCount, tripCount }: { admin?: boo
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label="Open account menu"
-        className="flex h-10 items-center gap-1.5 rounded-full pl-1 pr-2.5 text-foreground/65 outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/20"
+        className={cn(
+          "flex items-center text-foreground/65 outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/20",
+          compact
+            ? "size-10 justify-center rounded-full border border-border bg-card p-0 shadow-sm"
+            : "h-10 gap-1.5 rounded-full pl-1 pr-2.5",
+        )}
       >
-        <Avatar className="size-8 border border-border">
+        <Avatar className={cn("border border-border", compact ? "size-9" : "size-8")}>
           <AvatarImage src={user?.imageUrl} alt="" />
           <AvatarFallback className="bg-lime text-[0.68rem] font-bold text-forest">
             {initials(name)}
           </AvatarFallback>
         </Avatar>
-        <ChevronDown className="size-3.5" />
+        {!compact && <ChevronDown className="size-3.5" />}
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"

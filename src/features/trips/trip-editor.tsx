@@ -24,7 +24,9 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import type { ActivityStatus } from "@/lib/types";
 import { formatCurrency, pluralize } from "@/lib/utils";
+import { TripUseView } from "./workspace/trip-use-view";
 import { TripHero } from "./workspace/trip-hero";
 import { ItineraryTab } from "./workspace/itinerary-tab";
 import { ItineraryMapPanel } from "./workspace/itinerary-map-panel";
@@ -98,6 +100,7 @@ export function TripWorkspace({
   const [deleteError, setDeleteError] = useState("");
   const [savePhase, setSavePhase] = useState<SavePhase>("idle");
   const [saveError, setSaveError] = useState("");
+  const [editing, setEditing] = useState(false);
   const tabsRef = useRef<HTMLDivElement>(null);
   const saveLockRef = useRef(false);
 
@@ -282,11 +285,14 @@ export function TripWorkspace({
   async function save(overrides?: {
     title?: string;
     startDate?: string;
+    quiet?: boolean;
+    days?: DayState[];
   }): Promise<boolean> {
     if (saveLockRef.current) return false;
 
     const effectiveTitle = overrides?.title ?? title;
     const effectiveStartDate = overrides?.startDate ?? startDate;
+    const effectiveDays = overrides?.days ?? days;
     const validation = validate(effectiveTitle, effectiveStartDate);
     if (validation) {
       setSavePhase("error");
@@ -305,7 +311,7 @@ export function TripWorkspace({
       title: effectiveTitle,
       startDate: effectiveStartDate,
       notes,
-      days,
+      days: effectiveDays,
     });
 
     saveLockRef.current = true;
@@ -320,7 +326,7 @@ export function TripWorkspace({
           title: effectiveTitle.trim(),
           startDate: effectiveStartDate || null,
           notes,
-          days: days.map((day, dayIndex) => ({
+          days: effectiveDays.map((day, dayIndex) => ({
             title: day.title,
             description: day.description,
             dayNumber: dayIndex + 1,
@@ -370,7 +376,7 @@ export function TripWorkspace({
       setSavedSignature(payloadSignature);
       setSavePhase("idle");
       setSaveError("");
-      toast.success("Trip saved.");
+      if (!overrides?.quiet) toast.success("Trip saved.");
       return true;
     } catch {
       setSavePhase("error");
@@ -578,6 +584,17 @@ export function TripWorkspace({
     setEditor(null);
   }
 
+  function setActivityStatus(activityId: string, status: ActivityStatus) {
+    const next = days.map((day) => ({
+      ...day,
+      activities: day.activities.map((activity) =>
+        activity.id === activityId ? { ...activity, status } : activity,
+      ),
+    }));
+    setDays(next);
+    void save({ quiet: true, days: next });
+  }
+
   function toggleComplete(activityId: string) {
     setDays((current) =>
       current.map((day) => ({
@@ -748,7 +765,17 @@ export function TripWorkspace({
     : 0;
 
   return (
-    <div data-trip-workspace className="pb-28 lg:pb-6">
+    <div data-trip-workspace className={editing ? "pb-28 lg:pb-6" : "pb-8 lg:pb-6"}>
+      <div className={editing ? "hidden" : "lg:hidden"}>
+        <TripUseView
+          title={title}
+          days={days.map((day) => ({ id: day.id, title: day.title }))}
+          stops={stops}
+          onStatus={setActivityStatus}
+          onEdit={() => setEditing(true)}
+        />
+      </div>
+      <div className={editing ? undefined : "hidden lg:block"}>
       <style>{`
         @media (max-width: 1023px) {
           body:has([data-trip-workspace]) [aria-label="Back to top"] {
@@ -953,6 +980,9 @@ export function TripWorkspace({
       </div>
 
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 px-3 pb-[calc(0.7rem+env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-18px_40px_-30px_rgba(24,37,29,.45)] backdrop-blur-lg lg:hidden">
+        <button type="button" onClick={() => setEditing(false)} className="mb-2 text-xs font-semibold text-muted-foreground">
+          Done editing
+        </button>
         <div className="mx-auto flex max-w-lg items-center gap-2.5">
           <div className="min-w-0 flex-1">
             <SaveStatus dirty={dirty} phase={savePhase} />
@@ -1118,6 +1148,7 @@ export function TripWorkspace({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      </div>
     </div>
   );
 }

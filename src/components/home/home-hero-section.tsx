@@ -11,6 +11,31 @@ import {
 import type { HeroProvince } from "@/db/queries";
 import type { CambodiaShape } from "@/lib/geography/cambodia-map-types";
 
+export function MobileProvinceMap({
+  shapes,
+  provinces,
+}: {
+  shapes: CambodiaShape[];
+  provinces: HeroProvince[];
+}) {
+  const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
+
+  return (
+    <section id="province-map" className="scroll-mt-20 px-5 pb-2 pt-6 lg:hidden">
+      <p className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Atlas</p>
+      <h2 className="mt-1 font-heading text-[1.35rem] font-bold tracking-[-0.04em]">Choose a province</h2>
+      <div className="mt-3">
+        <HeroCambodiaMap
+          shapes={shapes}
+          provinces={provinces}
+          selectedSlug={selectedSlug}
+          onSelect={setSelectedSlug}
+        />
+      </div>
+    </section>
+  );
+}
+
 export function HomeHeroSection({
   children,
   shapes,

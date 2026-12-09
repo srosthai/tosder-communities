@@ -20,7 +20,13 @@ function useMounted() {
  * One compact Light/Dark switch. The preference is persisted by next-themes
  * under the shared "tosder-theme" storage key across public, member and admin.
  */
-export function ThemeSwitcher({ className }: { className?: string }) {
+export function ThemeSwitcher({
+  className,
+  variant = "switch",
+}: {
+  className?: string;
+  variant?: "switch" | "icon";
+}) {
   const { theme, setTheme } = useTheme();
   const mounted = useMounted();
   const isDark = mounted && theme === "dark";
@@ -52,19 +58,38 @@ export function ThemeSwitcher({ className }: { className?: string }) {
     void transition.finished.then(cleanup, cleanup);
   }
 
+  const label = mounted
+    ? isDark
+      ? "Switch to light mode"
+      : "Switch to dark mode"
+    : "Toggle dark mode";
+
+  if (variant === "icon") {
+    return (
+      <button
+        type="button"
+        aria-label={label}
+        title={label}
+        disabled={!mounted}
+        onClick={toggleTheme}
+        className={cn(
+          "grid size-10 place-items-center rounded-full border border-border bg-card text-foreground shadow-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/40 disabled:cursor-wait",
+          !mounted && "opacity-70",
+          className,
+        )}
+      >
+        {isDark ? <Moon aria-hidden className="size-4" /> : <Sun aria-hidden className="size-4" />}
+      </button>
+    );
+  }
+
   return (
     <button
       type="button"
       role="switch"
       aria-checked={isDark}
-      aria-label={
-        mounted
-          ? isDark
-            ? "Switch to light mode"
-            : "Switch to dark mode"
-          : "Toggle dark mode"
-      }
-      title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      aria-label={label}
+      title={label}
       disabled={!mounted}
       onClick={toggleTheme}
       className={cn(
