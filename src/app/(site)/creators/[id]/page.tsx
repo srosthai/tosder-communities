@@ -64,8 +64,8 @@ export default async function CreatorPage({
           </Link>
 
           <div className="mt-8 grid gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:items-center lg:gap-14">
-            <div className="relative mx-auto w-full max-w-[360px]">
-              <div className="relative aspect-square -rotate-2 overflow-hidden rounded-[2.5rem] border-[8px] border-card bg-muted shadow-float">
+            <div className="relative mx-auto w-full max-w-[240px] sm:max-w-[360px]">
+              <div className="relative aspect-square -rotate-2 overflow-hidden rounded-[2rem] border-[6px] border-card bg-muted shadow-float sm:rounded-[2.5rem] sm:border-[8px]">
                 {creator.profile.avatarUrl ? (
                   <Image
                     src={creator.profile.avatarUrl}

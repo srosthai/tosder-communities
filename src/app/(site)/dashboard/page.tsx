@@ -40,7 +40,7 @@ export default async function DashboardPage() {
   ];
 
   return (
-    <div className="mx-auto w-full max-w-[1280px] px-5 pb-20 pt-10 sm:px-8 sm:pt-12">
+    <div className="mx-auto w-full max-w-[1280px] px-5 pb-20 pt-6 sm:px-8 sm:pt-12">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-sm font-semibold text-travel-deep">Creator dashboard</p>
@@ -52,7 +52,7 @@ export default async function DashboardPage() {
             qualified uses decide the monthly rank.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Link
             href="/my-trips?tab=my-templates"
             className="inline-flex h-11 items-center rounded-lg border border-line bg-card px-4 text-sm font-medium text-slate hover:text-navy"

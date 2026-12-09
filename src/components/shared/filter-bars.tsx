@@ -253,7 +253,9 @@ export function TemplateFilters({
 
   return (
     <div className="rounded-[1.75rem] border border-border bg-card p-3 shadow-card sm:p-4">
-      <FilterIntro count={activeCount} />
+      <div className="hidden sm:block">
+        <FilterIntro count={activeCount} />
+      </div>
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -269,7 +271,7 @@ export function TemplateFilters({
               onChange={(event) =>
                 setState((current) => ({ ...current, q: event.target.value }))
               }
-              placeholder="Search templates by place, theme, or creator"
+              placeholder="Search templates"
               aria-label="Search templates"
               className="h-11 rounded-xl border-input bg-background pl-10 pr-10 text-sm"
             />

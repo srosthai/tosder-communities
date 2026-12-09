@@ -318,7 +318,16 @@ export function SiteNavbar({ signedIn, initialSavedCount = 0, initialTripCount =
             ))}
             <SheetTrigger
               render={
-                <button type="button" className="flex min-h-16 flex-col items-center justify-center gap-1 text-[0.7rem] font-medium text-muted-foreground">
+                <button
+                  type="button"
+                  className={cn(
+                    "relative flex min-h-16 flex-col items-center justify-center gap-1 text-[0.7rem] font-medium text-muted-foreground",
+                    isLinkActive(pathname, ["/dashboard", "/leaderboard", "/creators", "/credits"]) && "text-forest dark:text-lime",
+                  )}
+                >
+                  {isLinkActive(pathname, ["/dashboard", "/leaderboard", "/creators", "/credits"]) && (
+                    <span aria-hidden className="absolute inset-x-1/4 top-0 h-0.5 rounded-b bg-lime" />
+                  )}
                   <UserRound aria-hidden className="size-5" />
                   Account
                 </button>
