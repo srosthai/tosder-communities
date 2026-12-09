@@ -181,6 +181,9 @@ pnpm build
 pnpm start
 pnpm lint
 pnpm typecheck
+pnpm typecheck:lowmem
+pnpm typecheck:full
+pnpm verify
 pnpm db:generate
 pnpm db:migrate
 pnpm db:seed

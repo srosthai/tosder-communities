@@ -32,6 +32,10 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  experimental: {
+    preloadEntriesOnStart: false,
+    turbopackGc: true,
+  },
 };
 
 export default nextConfig;
