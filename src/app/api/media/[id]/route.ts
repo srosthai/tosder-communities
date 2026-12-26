@@ -32,11 +32,12 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     const object = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key }));
     if (!object.Body) return new Response(null, { status: 404 });
     const bytes = await object.Body.transformToByteArray();
-    return new Response(Uint8Array.from(bytes).buffer, { headers: {
+    const headers: Record<string, string> = {
       "Content-Type": object.ContentType ?? "application/octet-stream",
-      "Cache-Control": "private, no-store",
+      "Cache-Control": isPublic ? "public, max-age=31536000, immutable" : "private, max-age=300",
       "X-Content-Type-Options": "nosniff",
-    } });
+    };
+    return new Response(Uint8Array.from(bytes).buffer, { headers });
   } catch {
     return new Response(null, { status: 404 });
   }

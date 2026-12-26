@@ -146,8 +146,8 @@ export function SiteNavbar({ signedIn, initialSavedCount = 0, initialTripCount =
           className="shrink-0 rounded-full px-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest"
           aria-label="TosDer home"
         >
-          <Wordmark priority height={32} className="lg:hidden" adaptive />
-          <Wordmark priority height={38} className="hidden lg:inline-flex" adaptive />
+          <Wordmark height={32} className="lg:hidden" adaptive />
+          <Wordmark height={38} className="hidden lg:inline-flex" adaptive />
         </Link>
 
         <nav

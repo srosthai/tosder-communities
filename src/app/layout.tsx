@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Geist, Geist_Mono, Kantumruy_Pro, Space_Grotesk } from "next/font/google";
+import { Geist, Kantumruy_Pro, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { AppProviders } from "@/components/providers";
 import { ThemeProvider } from "@/components/providers/theme-provider";
@@ -13,23 +13,15 @@ const geistSans = Geist({
   display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-  display: "swap",
-});
-
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
 const kantumruyPro = Kantumruy_Pro({
   variable: "--font-kantumruy",
   subsets: ["khmer", "latin"],
-  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
@@ -81,7 +73,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       lang="en"
       data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} ${kantumruyPro.variable}`}
+      className={`${geistSans.variable} ${spaceGrotesk.variable} ${kantumruyPro.variable}`}
     >
       <body suppressHydrationWarning className="min-h-dvh bg-background font-sans text-foreground">
         <ThemeProvider

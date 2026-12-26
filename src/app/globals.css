@@ -90,7 +90,7 @@ html.theme-transition::view-transition-new(root) {
   --color-line: var(--line);
 
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --font-heading: var(--font-space-grotesk);
   --font-khmer: var(--font-kantumruy);
 

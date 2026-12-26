@@ -26,7 +26,7 @@ export function HeroMotion({ children }: { children: ReactNode }) {
 
       const mm = gsap.matchMedia();
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
         const cleanups: Array<() => void> = [];
 
         const timeline = gsap.timeline({

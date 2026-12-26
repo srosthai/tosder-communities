@@ -57,7 +57,6 @@ export function HomeHeroSection({
           src="/hero-light.png"
           alt=""
           fill
-          priority
           sizes="100vw"
           className="object-cover object-center dark:hidden"
         />
@@ -65,7 +64,6 @@ export function HomeHeroSection({
           src="/hero-dark.png"
           alt=""
           fill
-          priority
           sizes="100vw"
           className="hidden object-cover object-center dark:block"
         />
