@@ -21,9 +21,9 @@ export function MobileProvinceMap({
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
 
   return (
-    <section id="province-map" className="scroll-mt-20 px-5 pb-2 pt-6 lg:hidden">
-      <p className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Atlas</p>
-      <h2 className="mt-1 font-heading text-[1.35rem] font-bold tracking-[-0.04em]">Choose a province</h2>
+    <section id="province-map" className="scroll-mt-20 px-5 pb-2 pt-5 lg:hidden">
+      <p className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Discover Cambodia</p>
+      <h1 className="mt-1 font-heading text-2xl font-bold tracking-[-0.04em]">Choose a province</h1>
       <div className="mt-3">
         <HeroCambodiaMap
           shapes={shapes}

@@ -87,10 +87,11 @@ export default async function HomePage() {
 
   return (
     <HomeMotion>
+      <MobileProvinceMap shapes={mapShapes} provinces={heroProvinces} />
+      <MobileRoutes popular={popular} suggested={suggested} />
       <MobileAppHome
         featured={featuredTemplate}
         destinations={bento}
-        provinces={heroProvinces}
         createHref={createHref}
         savedHref={savedHref}
       />
@@ -242,9 +243,6 @@ export default async function HomePage() {
           </HomeHeroSection>
       </HeroMotion>
       </div>
-
-      <MobileProvinceMap shapes={mapShapes} provinces={heroProvinces} />
-      <MobileRoutes popular={popular} suggested={suggested} />
 
       <div className="hidden lg:block">
       <DestinationBento destinations={bento} />
