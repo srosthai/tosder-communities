@@ -32,7 +32,7 @@ function RouteSection({
           {routes.map((route) => (
             <article
               key={route.id}
-              className="group relative w-[calc((100%+0.5rem)/2)] min-w-0 shrink-0 snap-start overflow-hidden rounded-2xl border border-border bg-card focus-within:ring-2 focus-within:ring-ring"
+              className="group relative w-[78%] max-w-[260px] min-w-0 shrink-0 snap-start overflow-hidden rounded-2xl border border-border bg-card focus-within:ring-2 focus-within:ring-ring"
             >
               <div className="relative aspect-[16/10] bg-muted">
                 <Link href={`/templates/${route.slug}`} aria-label={`Open ${route.title}`} className="absolute inset-0">
@@ -48,7 +48,7 @@ function RouteSection({
                 <SaveTemplateButton
                   templateId={route.id}
                   initialSaved={route.saved}
-                  className="absolute right-2.5 top-2.5 z-10 !size-10 !rounded-full !border-white/50 !bg-forest/55 !px-0 !text-cream backdrop-blur-md hover:!border-lime hover:!text-lime"
+                  className="absolute right-2.5 top-2.5 z-10 !size-11 !rounded-full !border-white/50 !bg-forest/55 !px-0 !text-cream backdrop-blur-md hover:!border-lime hover:!text-lime"
                 />
               </div>
               <div className="p-3.5">
@@ -79,7 +79,7 @@ export function MobileRoutes({ popular, suggested }: {
   return (
     <div className="mx-auto max-w-xl lg:hidden">
       <RouteSection title="Popular routes" description="Most-used community routes. Counts may include demo data." routes={popular} seeAllHref="/templates?sort=most-used" />
-      <RouteSection title="Suggested routes" description="More places to start exploring" routes={suggested} seeAllHref="/templates?sort=latest" />
+      <RouteSection title="Suggested routes" description="Recently added routes. Not personalized." routes={suggested} seeAllHref="/templates?sort=latest" />
     </div>
   );
 }

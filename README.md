@@ -157,7 +157,7 @@ The seed is intentionally safe to repeat: if templates already exist, it exits w
 - Admin pages and admin APIs re-check `super_admin` + `active` on the server for every request.
 - Suspended accounts are blocked on the server for mutations as well as in the UI.
 - Sensitive admin actions write to `admin_activity_logs` with the actor, resource, and before/after values.
-- Cover images are URLs; there is no file upload service in this MVP.
+- Image uploads go through `/api/media` backed by Cloudflare R2 (with server-side credentials) or external image URLs.
 - The SuperAdmin portal uses a scoped `.admin-theme`; public brand tokens are unaffected.
 
 ## Demo checklist
@@ -187,8 +187,10 @@ pnpm verify
 pnpm db:generate
 pnpm db:migrate
 pnpm db:seed
+pnpm db:provinces
 pnpm db:studio
 pnpm admin:grant
+pnpm admin:seed
 ```
 
 ## Deploying to Vercel

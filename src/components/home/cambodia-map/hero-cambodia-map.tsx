@@ -374,7 +374,7 @@ export function HeroCambodiaMap({
                 <button
                   type="button"
                   onClick={() => onSelect(null)}
-                  className="absolute right-3 top-3 flex size-8 items-center justify-center rounded-full bg-card/90 text-foreground"
+                  className="absolute right-3 top-3 flex size-11 items-center justify-center rounded-full bg-card/90 text-foreground"
                   aria-label="Close province details"
                 >
                   <X className="size-4" />

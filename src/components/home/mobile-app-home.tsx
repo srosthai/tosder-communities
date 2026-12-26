@@ -1,65 +1,29 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Bookmark, Compass, Route, Sparkles } from "lucide-react";
-import { OpenSearchPill } from "@/components/home/open-search-pill";
 import { SaveTemplateButton } from "@/features/engagement/engagement-buttons";
-import type { DestinationWithCount, HeroProvince, TemplateCardData } from "@/db/queries";
+import type { DestinationWithCount, TemplateCardData } from "@/db/queries";
 import { formatCurrency, pluralize } from "@/lib/utils";
 
 export function MobileAppHome({
   featured,
   destinations,
-  provinces,
   createHref,
   savedHref,
 }: {
   featured?: TemplateCardData;
   destinations: DestinationWithCount[];
-  provinces: HeroProvince[];
   createHref: string;
   savedHref: string;
 }) {
-  const chips = provinces.filter((province) => province.published).slice(0, 8);
-
   return (
-    <div className="bg-background px-5 pb-2 pt-5 lg:hidden">
-      <p className="flex items-center gap-2 text-[0.72rem] font-semibold text-foreground">
-        <span aria-hidden className="size-1.5 rounded-full bg-lime" />
-        Discover Cambodia
-      </p>
-      <h1 className="mt-3 max-w-[18rem] font-heading text-[2.05rem] font-bold leading-[0.98] tracking-[-0.045em]">
-        Cambodia is made to be <span className="text-outline dark:text-outline-light">explored.</span>
-      </h1>
-      <p className="mt-3 max-w-[19rem] text-[0.82rem] leading-5 text-muted-foreground">
-        Real places. Community routes. A plan you can make your own.
-      </p>
-
-      <div className="mt-5">
-        <OpenSearchPill />
-      </div>
-
-      <div className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1">
-        <Link href="/explore" className="inline-flex h-9 shrink-0 items-center rounded-full border border-forest bg-forest px-3 text-[0.72rem] font-semibold text-cream dark:border-lime dark:bg-lime dark:text-forest">
-          All
-        </Link>
-        {chips.map((province) => (
-          <Link
-            key={province.slug}
-            href={`/destinations/${province.slug}`}
-            className="inline-flex h-9 shrink-0 items-center rounded-full border border-border bg-card px-3 text-[0.72rem] font-semibold text-muted-foreground"
-          >
-            {province.name}
-          </Link>
-        ))}
-      </div>
-
+    <div className="bg-background px-5 pb-6 pt-2 lg:hidden">
       {featured ? (
-        <article className="relative mt-4 h-[210px] overflow-hidden rounded-[23px] bg-forest shadow-[0_18px_40px_-26px_rgba(24,37,29,0.4)]">
+        <article className="relative h-[210px] overflow-hidden rounded-[23px] bg-forest shadow-[0_18px_40px_-26px_rgba(24,37,29,0.4)]">
           <Image
             src={featured.coverImageUrl}
             alt=""
             fill
-            priority
             sizes="360px"
             unoptimized={featured.coverImageUrl.startsWith("/api/media/")}
             className="object-cover"
@@ -68,7 +32,7 @@ export function MobileAppHome({
           <SaveTemplateButton
             templateId={featured.id}
             initialSaved={featured.saved}
-            className="absolute right-3 top-3 z-10 !size-10 !rounded-full !border-white/40 !bg-forest/55 !px-0 !text-cream backdrop-blur-md"
+            className="absolute right-3 top-3 z-10 !size-11 !rounded-full !border-white/40 !bg-forest/55 !px-0 !text-cream backdrop-blur-md"
           />
           <Link href={`/templates/${featured.slug}`} className="absolute inset-0 z-[1]" aria-label={`Open ${featured.title}`} />
           <div className="pointer-events-none absolute inset-x-4 bottom-4 z-[2] text-cream">
