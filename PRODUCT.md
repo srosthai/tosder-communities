@@ -47,7 +47,7 @@ Product name: TosDer. Tagline: “Discover Cambodia. Travel Together.” Confirm
 
 ## Evidence on Hand
 
-The user supplied the full-stack MVP brief and the 60-minute challenge constraints. Seeded destinations and routes are based on real Cambodian places. Photography is sourced from Wikimedia Commons with full credits. All engagement counts and creator standings in this iteration are demonstration data. There are no real customer quotes, partnerships, bookings, or financial claims.
+Seeded destinations and routes are based on real Cambodian places. Photography is sourced from Wikimedia Commons with full credits. All engagement counts and creator standings in this iteration are demonstration data. There are no real customer quotes, partnerships, bookings, or financial claims.
 
 ## Product Principles
 
